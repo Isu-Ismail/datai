@@ -1,0 +1,1439 @@
+order_id,order_date,month,region,segment,units,revenue_usd,notes
+10001,2026-10-12,2026-10,North America,Enterprise,8,1175.56,Verified transaction
+10002,2026-06-14,2026-06,North America,SMB,9,1009.56,Verified transaction
+10003,2026-05-05,2026-05,North America,SMB,10,1215.03,Verified transaction
+10004,2026-06-21,2026-06,North America,Mid-Mkt,2,1443.87,Verified transaction
+10005,2026-04-05,2026-04,North America,Mid-Mkt,3,984.49,Verified transaction
+10006,2026-08-23,2026-08,North America,SMB,10,984.5,Verified transaction
+10007,2026-10-05,2026-10,North America,Mid-Mkt,8,1458.56,Verified transaction
+10008,2026-04-17,2026-04,North America,Enterprise,3,1246.34,Verified transaction
+10009,2026-05-19,2026-05,North America,Mid-Mkt,9,922.97,Verified transaction
+10010,2026-08-21,2026-08,North America,Mid-Mkt,12,1187.55,Verified transaction
+10011,2026-10-25,2026-10,North America,Enterprise,13,924.56,Verified transaction
+10012,2026-07-09,2026-07,North America,Mid-Mkt,1,923.95,Verified transaction
+10013,2026-08-18,2026-08,North America,SMB,5,1108.96,Verified transaction
+10014,2026-04-04,2026-04,North America,SMB,10,545.52,Verified transaction
+10015,2026-05-25,2026-05,North America,Enterprise,7,594.77,Verified transaction
+10016,2026-10-22,2026-10,North America,Enterprise,7,898.71,Verified transaction
+10017,2026-10-01,2026-10,North America,SMB,1,780.93,Verified transaction
+10018,2026-04-24,2026-04,North America,Mid-Mkt,13,1127.86,Verified transaction
+10019,2026-10-02,2026-10,North America,Enterprise,12,808.33,Verified transaction
+10020,2026-09-26,2026-09,North America,SMB,11,676.49,Verified transaction
+10021,2026-10-09,2026-10,North America,SMB,7,1428.87,Verified transaction
+10022,2026-08-22,2026-08,North America,Enterprise,1,986.68,Verified transaction
+10023,2026-08-17,2026-08,North America,Mid-Mkt,2,1063.36,Verified transaction
+10024,2026-08-06,2026-08,North America,Enterprise,14,673.24,Verified transaction
+10025,2026-09-06,2026-09,North America,Enterprise,2,903.39,Verified transaction
+10026,2026-05-01,2026-05,North America,Enterprise,10,1074.71,Verified transaction
+10027,2026-04-21,2026-04,North America,Mid-Mkt,5,744.81,Verified transaction
+10028,2026-07-02,2026-07,North America,Enterprise,6,1143.92,Verified transaction
+10029,2026-09-16,2026-09,North America,Enterprise,9,888.68,Verified transaction
+10030,2026-06-02,2026-06,North America,Enterprise,10,969.45,Verified transaction
+10031,2026-09-02,2026-09,North America,Enterprise,3,888.41,Verified transaction
+10032,2026-10-07,2026-10,North America,SMB,6,1529.94,Verified transaction
+10033,2026-05-12,2026-05,North America,Enterprise,8,1042.18,Verified transaction
+10034,2026-09-15,2026-09,North America,Enterprise,8,769.19,Verified transaction
+10035,2026-08-06,2026-08,North America,Mid-Mkt,12,1260.74,Verified transaction
+10036,2026-10-27,2026-10,North America,Enterprise,10,726.55,Verified transaction
+10037,2026-05-03,2026-05,North America,Enterprise,3,1100.31,Verified transaction
+10038,2026-09-17,2026-09,North America,Enterprise,7,533.4,Verified transaction
+10039,2026-10-21,2026-10,North America,Enterprise,4,698.48,Verified transaction
+10040,2026-10-26,2026-10,North America,Enterprise,4,1097.17,Verified transaction
+10041,2026-09-14,2026-09,North America,Enterprise,4,1238.76,Verified transaction
+10042,2026-08-22,2026-08,North America,Enterprise,8,1090.51,Verified transaction
+10043,2026-09-08,2026-09,North America,SMB,5,1015.47,Verified transaction
+10044,2026-10-15,2026-10,North America,Enterprise,6,966.99,Verified transaction
+10045,2026-09-20,2026-09,North America,Mid-Mkt,12,659.18,Verified transaction
+10046,2026-04-14,2026-04,North America,Mid-Mkt,11,857.52,Verified transaction
+10047,2026-10-09,2026-10,North America,Enterprise,8,925.28,Verified transaction
+10048,2026-09-26,2026-09,North America,Mid-Mkt,12,1322.07,Verified transaction
+10049,2026-09-26,2026-09,North America,Enterprise,1,1135.54,Verified transaction
+10050,2026-06-02,2026-06,North America,SMB,9,584.8,Verified transaction
+10051,2026-09-24,2026-09,North America,Enterprise,14,1130.43,Verified transaction
+10052,2026-07-03,2026-07,North America,Enterprise,8,945.04,Verified transaction
+10053,2026-09-12,2026-09,North America,Enterprise,1,868.74,Verified transaction
+10054,2026-05-10,2026-05,North America,SMB,4,1205.62,Verified transaction
+10055,2026-09-03,2026-09,North America,Enterprise,6,1315.24,Verified transaction
+10056,2026-10-07,2026-10,North America,Mid-Mkt,4,1289.17,Verified transaction
+10057,2026-04-23,2026-04,North America,Enterprise,9,826.31,Verified transaction
+10058,2026-10-27,2026-10,North America,Mid-Mkt,2,964.87,Verified transaction
+10059,2026-08-11,2026-08,North America,Enterprise,3,1132.31,Verified transaction
+10060,2026-10-05,2026-10,North America,SMB,3,1300.74,Verified transaction
+10061,2026-10-11,2026-10,North America,Enterprise,8,920.44,Verified transaction
+10062,2026-09-12,2026-09,North America,Enterprise,10,997.17,Verified transaction
+10063,2026-09-08,2026-09,North America,Enterprise,8,756.48,Verified transaction
+10064,2026-10-09,2026-10,North America,Enterprise,4,732.99,Verified transaction
+10065,2026-08-05,2026-08,North America,Mid-Mkt,5,1258.12,Verified transaction
+10066,2026-07-08,2026-07,North America,Enterprise,7,1400.26,Verified transaction
+10067,2026-09-09,2026-09,North America,Mid-Mkt,14,1026.88,Verified transaction
+10068,2026-10-08,2026-10,North America,Enterprise,2,1308.06,Verified transaction
+10069,2026-10-10,2026-10,North America,Enterprise,12,1140.25,Verified transaction
+10070,2026-10-20,2026-10,North America,Enterprise,6,877.06,Verified transaction
+10071,2026-08-12,2026-08,North America,Enterprise,2,1140.19,Verified transaction
+10072,2026-10-07,2026-10,North America,Mid-Mkt,3,1447.79,Verified transaction
+10073,2026-05-13,2026-05,North America,Enterprise,3,1036.34,Verified transaction
+10074,2026-08-27,2026-08,North America,Enterprise,2,1454.75,Verified transaction
+10075,2026-04-11,2026-04,North America,SMB,8,360.84,Verified transaction
+10076,2026-07-06,2026-07,North America,SMB,1,1260.57,Verified transaction
+10077,2026-07-01,2026-07,North America,Enterprise,7,1068.46,Verified transaction
+10078,2026-07-08,2026-07,North America,Enterprise,5,967.54,Verified transaction
+10079,2026-09-16,2026-09,North America,Mid-Mkt,11,1069.7,Verified transaction
+10080,2026-07-05,2026-07,North America,Enterprise,4,526.1,Verified transaction
+10081,2026-08-06,2026-08,North America,Enterprise,14,988.28,Verified transaction
+10082,2026-06-22,2026-06,North America,Enterprise,3,1139.07,Verified transaction
+10083,2026-07-09,2026-07,North America,Mid-Mkt,12,1432.07,Verified transaction
+10084,2026-06-11,2026-06,North America,Mid-Mkt,14,910.22,Verified transaction
+10085,2026-04-23,2026-04,North America,Enterprise,1,834.35,Verified transaction
+10086,2026-09-13,2026-09,North America,Enterprise,7,914.53,Verified transaction
+10087,2026-09-21,2026-09,North America,Enterprise,5,1285.02,Verified transaction
+10088,2026-09-13,2026-09,North America,Mid-Mkt,2,1131.65,Verified transaction
+10089,2026-08-04,2026-08,North America,Enterprise,12,907.21,Verified transaction
+10090,2026-07-06,2026-07,North America,Enterprise,10,1179.89,Verified transaction
+10091,2026-10-27,2026-10,North America,Mid-Mkt,7,1071.09,Verified transaction
+10092,2026-08-27,2026-08,North America,Enterprise,5,1298.94,Verified transaction
+10093,2026-08-25,2026-08,North America,Mid-Mkt,3,862.17,Verified transaction
+10094,2026-04-01,2026-04,North America,Enterprise,4,960.05,Verified transaction
+10095,2026-07-25,2026-07,North America,Enterprise,4,943.2,Verified transaction
+10096,2026-07-02,2026-07,North America,Enterprise,10,663.11,Verified transaction
+10097,2026-07-05,2026-07,North America,Mid-Mkt,3,1123.12,Verified transaction
+10098,2026-09-09,2026-09,North America,SMB,4,1113.95,Verified transaction
+10099,2026-08-06,2026-08,North America,Mid-Mkt,2,1047.04,Verified transaction
+10100,2026-09-06,2026-09,North America,Enterprise,3,984.38,Verified transaction
+10101,2026-10-12,2026-10,North America,Mid-Mkt,9,675.69,Verified transaction
+10102,2026-10-11,2026-10,North America,Enterprise,2,935.74,Verified transaction
+10103,2026-09-15,2026-09,North America,Enterprise,12,956.11,Verified transaction
+10104,2026-10-12,2026-10,North America,SMB,9,835.97,Verified transaction
+10105,2026-04-21,2026-04,North America,Enterprise,8,1003.54,Verified transaction
+10106,2026-06-02,2026-06,North America,Enterprise,6,1151.34,Verified transaction
+10107,2026-04-03,2026-04,North America,Enterprise,12,1538.81,Verified transaction
+10108,2026-09-26,2026-09,North America,Enterprise,5,1091.35,Verified transaction
+10109,2026-10-24,2026-10,North America,Enterprise,10,1113.04,Verified transaction
+10110,2026-06-01,2026-06,North America,Mid-Mkt,5,1026.25,Verified transaction
+10111,2026-10-03,2026-10,North America,Enterprise,4,544.09,Verified transaction
+10112,2026-04-02,2026-04,North America,SMB,9,1038.78,Verified transaction
+10113,2026-10-19,2026-10,North America,Mid-Mkt,2,1061.45,Verified transaction
+10114,2026-07-26,2026-07,North America,Enterprise,11,1689.66,Verified transaction
+10115,2026-05-25,2026-05,North America,Enterprise,7,995.42,Verified transaction
+10116,2026-08-16,2026-08,North America,Enterprise,6,1124.54,Verified transaction
+10117,2026-06-17,2026-06,North America,Mid-Mkt,5,1036.63,Verified transaction
+10118,2026-07-12,2026-07,North America,Enterprise,11,740.18,Verified transaction
+10119,2026-07-15,2026-07,North America,Mid-Mkt,11,1344.47,Verified transaction
+10120,2026-10-03,2026-10,North America,Enterprise,1,1242.28,Verified transaction
+10121,2026-08-20,2026-08,North America,Mid-Mkt,13,1252.5,Verified transaction
+10122,2026-07-16,2026-07,North America,Enterprise,2,807.97,Verified transaction
+10123,2026-09-02,2026-09,North America,Enterprise,3,1412.44,Verified transaction
+10124,2026-09-08,2026-09,North America,SMB,8,679.23,Verified transaction
+10125,2026-07-15,2026-07,North America,Mid-Mkt,7,1199.13,Verified transaction
+10126,2026-08-06,2026-08,North America,Enterprise,9,1618.35,Verified transaction
+10127,2026-05-20,2026-05,North America,SMB,12,786.75,Verified transaction
+10128,2026-06-01,2026-06,North America,Enterprise,8,897.66,Verified transaction
+10129,2026-09-23,2026-09,North America,SMB,7,1071.76,Verified transaction
+10130,2026-06-03,2026-06,North America,Mid-Mkt,4,914.09,Verified transaction
+10131,2026-08-26,2026-08,North America,Enterprise,9,640.32,Verified transaction
+10132,2026-09-15,2026-09,North America,Enterprise,6,1063.63,Verified transaction
+10133,2026-05-15,2026-05,North America,Enterprise,5,767.99,Verified transaction
+10134,2026-09-03,2026-09,North America,Enterprise,9,1169.52,Verified transaction
+10135,2026-06-21,2026-06,North America,Mid-Mkt,5,805.35,Verified transaction
+10136,2026-10-14,2026-10,North America,Enterprise,4,1450.9,Verified transaction
+10137,2026-08-14,2026-08,North America,Enterprise,4,840.94,Verified transaction
+10138,2026-10-12,2026-10,North America,Mid-Mkt,1,961.51,Verified transaction
+10139,2026-08-07,2026-08,North America,SMB,9,1258.38,Verified transaction
+10140,2026-04-03,2026-04,North America,Enterprise,12,723.93,Verified transaction
+10141,2026-09-13,2026-09,North America,Enterprise,2,1105.17,Verified transaction
+10142,2026-10-19,2026-10,North America,Enterprise,1,1387.43,Verified transaction
+10143,2026-09-06,2026-09,North America,Enterprise,11,625.47,Verified transaction
+10144,2026-10-27,2026-10,North America,SMB,7,1093.98,Verified transaction
+10145,2026-10-27,2026-10,North America,Enterprise,11,1113.65,Verified transaction
+10146,2026-06-02,2026-06,North America,Mid-Mkt,8,1250.1,Verified transaction
+10147,2026-06-14,2026-06,North America,Enterprise,6,722.34,Verified transaction
+10148,2026-09-14,2026-09,North America,Mid-Mkt,4,700.5,Verified transaction
+10149,2026-08-21,2026-08,North America,Mid-Mkt,8,1182.16,Verified transaction
+10150,2026-10-03,2026-10,North America,Mid-Mkt,3,1123.35,Verified transaction
+10151,2026-10-14,2026-10,North America,Enterprise,11,1111.19,Verified transaction
+10152,2026-07-20,2026-07,North America,Enterprise,1,1136.28,Verified transaction
+10153,2026-06-25,2026-06,North America,Enterprise,8,867.93,Verified transaction
+10154,2026-10-24,2026-10,North America,SMB,14,1106.42,Verified transaction
+10155,2026-07-26,2026-07,North America,SMB,6,1122.32,Verified transaction
+10156,2026-10-23,2026-10,North America,Mid-Mkt,6,858.96,Verified transaction
+10157,2026-08-16,2026-08,North America,Mid-Mkt,9,1533.47,Verified transaction
+10158,2026-09-19,2026-09,North America,Mid-Mkt,14,1169.58,Verified transaction
+10159,2026-05-19,2026-05,North America,Enterprise,3,734.27,Verified transaction
+10160,2026-09-10,2026-09,North America,SMB,3,1217.35,Verified transaction
+10161,2026-08-09,2026-08,North America,Enterprise,12,790.9,Verified transaction
+10162,2026-09-20,2026-09,North America,Enterprise,13,1251.47,Verified transaction
+10163,2026-05-07,2026-05,North America,Enterprise,14,1348.6,Verified transaction
+10164,2026-09-09,2026-09,North America,Enterprise,11,831.16,Verified transaction
+10165,2026-10-23,2026-10,North America,Enterprise,9,1297.56,Verified transaction
+10166,2026-06-19,2026-06,North America,Mid-Mkt,4,1153.62,Verified transaction
+10167,2026-05-14,2026-05,North America,Enterprise,8,1260.62,Verified transaction
+10168,2026-04-06,2026-04,North America,Mid-Mkt,5,1541.58,Verified transaction
+10169,2026-09-04,2026-09,North America,Enterprise,8,981.56,Verified transaction
+10170,2026-09-17,2026-09,North America,Enterprise,14,848.66,Verified transaction
+10171,2026-08-09,2026-08,North America,Enterprise,1,813.16,Verified transaction
+10172,2026-06-24,2026-06,North America,Enterprise,4,832.43,Verified transaction
+10173,2026-07-25,2026-07,North America,Mid-Mkt,14,1025.55,Verified transaction
+10174,2026-09-11,2026-09,North America,Enterprise,5,1134.89,Verified transaction
+10175,2026-08-03,2026-08,North America,Mid-Mkt,9,1118.04,Verified transaction
+10176,2026-10-27,2026-10,North America,Enterprise,14,1261.96,Verified transaction
+10177,2026-05-09,2026-05,North America,Mid-Mkt,4,1049.11,Verified transaction
+10178,2026-09-27,2026-09,North America,SMB,4,1425.7,Verified transaction
+10179,2026-08-08,2026-08,North America,Mid-Mkt,2,976.52,Verified transaction
+10180,2026-08-09,2026-08,North America,Enterprise,13,1756.83,Verified transaction
+10181,2026-09-14,2026-09,North America,Enterprise,6,1209.27,Verified transaction
+10182,2026-09-09,2026-09,North America,Enterprise,8,821.62,Verified transaction
+10183,2026-10-23,2026-10,North America,Mid-Mkt,13,765.75,Verified transaction
+10184,2026-05-17,2026-05,North America,Enterprise,14,1171.84,Verified transaction
+10185,2026-05-12,2026-05,North America,Enterprise,3,987.29,Verified transaction
+10186,2026-09-11,2026-09,North America,Mid-Mkt,14,1232.37,Verified transaction
+10187,2026-09-18,2026-09,North America,Enterprise,5,1169.42,Verified transaction
+10188,2026-07-21,2026-07,North America,Mid-Mkt,5,1026.67,Verified transaction
+10189,2026-04-16,2026-04,North America,Enterprise,4,824.33,Verified transaction
+10190,2026-05-05,2026-05,North America,Enterprise,3,649.69,Verified transaction
+10191,2026-10-12,2026-10,North America,Mid-Mkt,1,928.98,Verified transaction
+10192,2026-06-21,2026-06,North America,Enterprise,13,1269.59,Verified transaction
+10193,2026-07-09,2026-07,North America,Mid-Mkt,13,1101.68,Verified transaction
+10194,2026-06-09,2026-06,North America,Enterprise,4,720.04,Verified transaction
+10195,2026-07-03,2026-07,North America,Enterprise,1,1090.98,Verified transaction
+10196,2026-04-02,2026-04,North America,Mid-Mkt,8,1146.44,Verified transaction
+10197,2026-08-01,2026-08,North America,Mid-Mkt,8,814.64,Verified transaction
+10198,2026-04-13,2026-04,North America,Mid-Mkt,7,1085.9,Verified transaction
+10199,2026-10-15,2026-10,North America,Enterprise,8,1060.92,Verified transaction
+10200,2026-06-12,2026-06,North America,Mid-Mkt,6,746.9,Verified transaction
+10201,2026-08-12,2026-08,North America,Enterprise,14,1139.24,Verified transaction
+10202,2026-10-15,2026-10,North America,Enterprise,9,1192.31,Verified transaction
+10203,2026-09-19,2026-09,North America,SMB,10,1328.85,Verified transaction
+10204,2026-08-20,2026-08,North America,Enterprise,13,1321.2,Verified transaction
+10205,2026-07-22,2026-07,North America,SMB,8,685.55,Verified transaction
+10206,2026-07-21,2026-07,North America,Enterprise,3,800.53,Verified transaction
+10207,2026-09-06,2026-09,North America,Enterprise,4,1180.35,Verified transaction
+10208,2026-10-25,2026-10,North America,Enterprise,13,1180.02,Verified transaction
+10209,2026-09-19,2026-09,North America,SMB,4,1180.35,Verified transaction
+10210,2026-08-23,2026-08,North America,Mid-Mkt,7,2052.91,Verified transaction
+10211,2026-09-04,2026-09,North America,Mid-Mkt,6,1194.95,Verified transaction
+10212,2026-08-12,2026-08,North America,Mid-Mkt,13,1342.57,Verified transaction
+10213,2026-04-03,2026-04,North America,Mid-Mkt,6,1295.11,Verified transaction
+10214,2026-09-12,2026-09,North America,SMB,2,1216.0,Verified transaction
+10215,2026-10-24,2026-10,North America,Enterprise,2,963.29,Verified transaction
+10216,2026-05-27,2026-05,North America,Enterprise,7,1244.12,Verified transaction
+10217,2026-09-09,2026-09,North America,Enterprise,1,843.67,Verified transaction
+10218,2026-06-08,2026-06,North America,SMB,7,983.8,Verified transaction
+10219,2026-08-06,2026-08,North America,SMB,6,918.82,Verified transaction
+10220,2026-05-22,2026-05,North America,Enterprise,9,1067.11,Verified transaction
+10221,2026-08-18,2026-08,North America,Mid-Mkt,1,1650.82,Verified transaction
+10222,2026-09-12,2026-09,North America,SMB,6,557.55,Verified transaction
+10223,2026-07-26,2026-07,North America,Enterprise,11,1225.11,Verified transaction
+10224,2026-09-08,2026-09,North America,Mid-Mkt,3,624.1,Verified transaction
+10225,2026-10-10,2026-10,North America,SMB,1,922.33,Verified transaction
+10226,2026-10-25,2026-10,North America,Enterprise,13,1330.39,Verified transaction
+10227,2026-06-13,2026-06,North America,Mid-Mkt,1,1062.51,Verified transaction
+10228,2026-07-03,2026-07,North America,Enterprise,8,763.96,Verified transaction
+10229,2026-05-14,2026-05,North America,SMB,3,858.71,Verified transaction
+10230,2026-10-16,2026-10,North America,SMB,13,1223.37,Verified transaction
+10231,2026-10-20,2026-10,North America,SMB,8,854.77,Verified transaction
+10232,2026-08-17,2026-08,North America,Enterprise,13,1102.3,Verified transaction
+10233,2026-10-06,2026-10,North America,SMB,1,1057.62,Verified transaction
+10234,2026-08-14,2026-08,North America,SMB,1,875.36,Verified transaction
+10235,2026-09-08,2026-09,North America,Enterprise,11,1606.19,Verified transaction
+10236,2026-05-20,2026-05,North America,Mid-Mkt,12,1211.43,Verified transaction
+10237,2026-09-01,2026-09,North America,Enterprise,10,516.28,Verified transaction
+10238,2026-05-07,2026-05,North America,Mid-Mkt,5,1094.45,Verified transaction
+10239,2026-10-21,2026-10,North America,Enterprise,1,872.7,Verified transaction
+10240,2026-10-10,2026-10,North America,Enterprise,11,1268.56,Verified transaction
+10241,2026-09-22,2026-09,North America,Enterprise,14,838.52,Verified transaction
+10242,2026-04-09,2026-04,North America,Mid-Mkt,9,1015.71,Verified transaction
+10243,2026-07-24,2026-07,North America,Enterprise,5,1177.72,Verified transaction
+10244,2026-06-17,2026-06,North America,Mid-Mkt,9,1272.04,Verified transaction
+10245,2026-07-17,2026-07,North America,Enterprise,8,731.92,Verified transaction
+10246,2026-05-21,2026-05,North America,Enterprise,3,958.26,Verified transaction
+10247,2026-10-27,2026-10,North America,Enterprise,7,921.54,Verified transaction
+10248,2026-08-23,2026-08,North America,Mid-Mkt,9,874.91,Verified transaction
+10249,2026-07-07,2026-07,North America,Enterprise,13,1507.24,Verified transaction
+10250,2026-07-11,2026-07,North America,Mid-Mkt,14,1151.58,Verified transaction
+10251,2026-08-19,2026-08,North America,SMB,11,716.08,Verified transaction
+10252,2026-09-13,2026-09,North America,Mid-Mkt,14,1285.66,Verified transaction
+10253,2026-08-13,2026-08,North America,Enterprise,1,1600.5,Verified transaction
+10254,2026-10-08,2026-10,North America,Enterprise,12,1315.62,Verified transaction
+10255,2026-08-19,2026-08,North America,SMB,12,648.5,Verified transaction
+10256,2026-10-08,2026-10,North America,Enterprise,8,919.12,Verified transaction
+10257,2026-10-21,2026-10,North America,SMB,13,1376.91,Verified transaction
+10258,2026-06-12,2026-06,North America,Enterprise,13,860.7,Verified transaction
+10259,2026-10-16,2026-10,North America,SMB,1,1161.73,Verified transaction
+10260,2026-05-13,2026-05,North America,Mid-Mkt,10,1248.22,Verified transaction
+10261,2026-10-07,2026-10,North America,SMB,12,803.38,Verified transaction
+10262,2026-07-26,2026-07,North America,Enterprise,5,1030.15,Verified transaction
+10263,2026-10-08,2026-10,North America,Mid-Mkt,9,198.35,Verified transaction
+10264,2026-10-27,2026-10,North America,Enterprise,14,777.9,Verified transaction
+10265,2026-10-23,2026-10,North America,Enterprise,14,979.68,Verified transaction
+10266,2026-10-13,2026-10,North America,Mid-Mkt,7,719.5,Verified transaction
+10267,2026-07-17,2026-07,North America,SMB,4,1472.46,Verified transaction
+10268,2026-05-18,2026-05,North America,SMB,2,671.83,Verified transaction
+10269,2026-08-02,2026-08,North America,Mid-Mkt,4,930.67,Verified transaction
+10270,2026-05-01,2026-05,North America,Enterprise,4,1079.89,Verified transaction
+10271,2026-09-18,2026-09,North America,Enterprise,5,1422.49,Verified transaction
+10272,2026-07-19,2026-07,North America,Mid-Mkt,12,670.33,Verified transaction
+10273,2026-10-08,2026-10,North America,Enterprise,4,1349.79,Verified transaction
+10274,2026-09-17,2026-09,North America,Enterprise,1,1048.38,Verified transaction
+10275,2026-10-12,2026-10,North America,Enterprise,10,789.11,Verified transaction
+10276,2026-05-19,2026-05,North America,Enterprise,9,1166.51,Verified transaction
+10277,2026-10-07,2026-10,North America,Enterprise,2,1097.75,Verified transaction
+10278,2026-10-09,2026-10,North America,Enterprise,10,888.79,Verified transaction
+10279,2026-08-02,2026-08,North America,Enterprise,3,1063.96,Verified transaction
+10280,2026-09-11,2026-09,North America,Enterprise,13,944.98,Verified transaction
+10281,2026-10-10,2026-10,North America,SMB,14,1075.38,Verified transaction
+10282,2026-05-18,2026-05,North America,Enterprise,3,1218.81,Verified transaction
+10283,2026-08-22,2026-08,North America,Enterprise,9,1460.33,Verified transaction
+10284,2026-07-25,2026-07,North America,Mid-Mkt,7,722.11,Verified transaction
+10285,2026-05-03,2026-05,North America,Enterprise,4,1603.34,Verified transaction
+10286,2026-07-06,2026-07,North America,SMB,11,535.38,Verified transaction
+10287,2026-04-21,2026-04,North America,Mid-Mkt,2,1006.03,Verified transaction
+10288,2026-04-06,2026-04,North America,Enterprise,3,1199.51,Verified transaction
+10289,2026-05-16,2026-05,North America,Enterprise,14,1119.17,Verified transaction
+10290,2026-10-08,2026-10,North America,SMB,2,882.92,Verified transaction
+10291,2026-08-17,2026-08,North America,SMB,9,991.3,Verified transaction
+10292,2026-10-12,2026-10,North America,Enterprise,3,916.82,Verified transaction
+10293,2026-08-11,2026-08,North America,Mid-Mkt,1,891.63,Verified transaction
+10294,2026-07-23,2026-07,North America,Enterprise,13,1267.82,Verified transaction
+10295,2026-08-15,2026-08,North America,SMB,10,1139.04,Verified transaction
+10296,2026-08-05,2026-08,North America,Enterprise,5,864.56,Verified transaction
+10297,2026-05-17,2026-05,North America,SMB,9,1280.89,Verified transaction
+10298,2026-09-23,2026-09,North America,Mid-Mkt,8,1126.04,Verified transaction
+10299,2026-06-25,2026-06,North America,Mid-Mkt,6,1258.21,Verified transaction
+10300,2026-09-21,2026-09,North America,Enterprise,6,1210.31,Verified transaction
+10301,2026-09-11,2026-09,North America,Enterprise,2,828.99,Verified transaction
+10302,2026-05-04,2026-05,North America,Enterprise,3,899.26,Verified transaction
+10303,2026-04-13,2026-04,North America,Enterprise,7,1241.07,Verified transaction
+10304,2026-10-09,2026-10,North America,Enterprise,5,1205.27,Verified transaction
+10305,2026-08-06,2026-08,North America,Mid-Mkt,10,1040.24,Verified transaction
+10306,2026-04-12,2026-04,North America,Enterprise,2,1076.38,Verified transaction
+10307,2026-10-03,2026-10,North America,Enterprise,3,1379.72,Verified transaction
+10308,2026-04-12,2026-04,North America,SMB,9,891.05,Verified transaction
+10309,2026-09-23,2026-09,North America,SMB,8,1188.73,Verified transaction
+10310,2026-10-11,2026-10,North America,SMB,10,992.85,Verified transaction
+10311,2026-06-27,2026-06,North America,SMB,9,988.8,Verified transaction
+10312,2026-05-22,2026-05,North America,Enterprise,4,1332.96,Verified transaction
+10313,2026-05-01,2026-05,North America,Enterprise,8,1261.49,Verified transaction
+10314,2026-07-07,2026-07,North America,Mid-Mkt,2,1258.38,Verified transaction
+10315,2026-05-24,2026-05,North America,Mid-Mkt,12,1386.99,Verified transaction
+10316,2026-09-05,2026-09,North America,Enterprise,7,1051.2,Verified transaction
+10317,2026-04-04,2026-04,North America,Mid-Mkt,5,1223.99,Verified transaction
+10318,2026-08-24,2026-08,North America,Enterprise,1,964.6,Verified transaction
+10319,2026-10-01,2026-10,North America,Enterprise,4,1130.45,Verified transaction
+10320,2026-10-19,2026-10,North America,Enterprise,13,1011.68,Verified transaction
+10321,2026-09-10,2026-09,North America,Mid-Mkt,12,1071.06,Verified transaction
+10322,2026-07-18,2026-07,North America,Mid-Mkt,12,1201.3,Verified transaction
+10323,2026-09-03,2026-09,North America,Enterprise,11,831.8,Verified transaction
+10324,2026-08-15,2026-08,North America,SMB,11,1592.71,Verified transaction
+10325,2026-08-11,2026-08,North America,Enterprise,1,782.71,Verified transaction
+10326,2026-05-17,2026-05,North America,Enterprise,6,728.29,Verified transaction
+10327,2026-10-05,2026-10,North America,SMB,8,1348.47,Verified transaction
+10328,2026-08-02,2026-08,North America,SMB,4,1252.67,Verified transaction
+10329,2026-06-24,2026-06,North America,SMB,12,1208.87,Verified transaction
+10330,2026-07-06,2026-07,North America,Mid-Mkt,1,1209.97,Verified transaction
+10331,2026-08-04,2026-08,North America,Mid-Mkt,1,1042.51,Verified transaction
+10332,2026-10-13,2026-10,North America,Mid-Mkt,2,811.14,Verified transaction
+10333,2026-09-05,2026-09,North America,Enterprise,14,1065.52,Verified transaction
+10334,2026-10-24,2026-10,North America,Enterprise,8,868.68,Verified transaction
+10335,2026-04-27,2026-04,North America,Enterprise,3,1300.63,Verified transaction
+10336,2026-08-11,2026-08,North America,Enterprise,13,1007.26,Verified transaction
+10337,2026-08-04,2026-08,North America,Mid-Mkt,10,829.9,Verified transaction
+10338,2026-04-27,2026-04,North America,Enterprise,14,961.69,Verified transaction
+10339,2026-06-22,2026-06,North America,Enterprise,11,1153.66,Verified transaction
+10340,2026-10-27,2026-10,North America,Enterprise,10,898.33,Verified transaction
+10341,2026-05-19,2026-05,North America,Mid-Mkt,2,830.76,Verified transaction
+10342,2026-08-06,2026-08,North America,Enterprise,11,1109.41,Verified transaction
+10343,2026-06-15,2026-06,North America,SMB,5,1109.75,Verified transaction
+10344,2026-04-10,2026-04,North America,Enterprise,5,913.18,Verified transaction
+10345,2026-06-26,2026-06,North America,Enterprise,13,922.57,Verified transaction
+10346,2026-10-05,2026-10,North America,Mid-Mkt,10,1106.37,Verified transaction
+10347,2026-10-05,2026-10,North America,Mid-Mkt,3,667.14,Verified transaction
+10348,2026-10-23,2026-10,North America,Enterprise,6,677.76,Verified transaction
+10349,2026-08-04,2026-08,North America,Mid-Mkt,2,857.89,Verified transaction
+10350,2026-05-09,2026-05,North America,Mid-Mkt,1,989.91,Verified transaction
+10351,2026-08-13,2026-08,North America,Enterprise,11,1126.99,Verified transaction
+10352,2026-08-15,2026-08,North America,SMB,14,1431.4,Verified transaction
+10353,2026-10-20,2026-10,North America,Mid-Mkt,1,1269.92,Verified transaction
+10354,2026-05-13,2026-05,North America,Mid-Mkt,6,1003.9,Verified transaction
+10355,2026-08-04,2026-08,North America,SMB,5,1040.74,Verified transaction
+10356,2026-05-05,2026-05,North America,SMB,9,783.62,Verified transaction
+10357,2026-07-17,2026-07,North America,Mid-Mkt,13,1040.87,Verified transaction
+10358,2026-09-02,2026-09,North America,Mid-Mkt,13,970.24,Verified transaction
+10359,2026-08-22,2026-08,North America,Mid-Mkt,5,1130.07,Verified transaction
+10360,2026-07-27,2026-07,North America,Mid-Mkt,7,829.45,Verified transaction
+10361,2026-07-19,2026-07,North America,Mid-Mkt,3,1181.48,Verified transaction
+10362,2026-08-10,2026-08,North America,Mid-Mkt,2,1446.41,Verified transaction
+10363,2026-10-13,2026-10,North America,Enterprise,3,1017.27,Verified transaction
+10364,2026-10-26,2026-10,North America,SMB,1,1150.73,Verified transaction
+10365,2026-10-21,2026-10,North America,SMB,14,1226.13,Verified transaction
+10366,2026-10-12,2026-10,North America,Enterprise,5,940.82,Verified transaction
+10367,2026-07-12,2026-07,North America,Mid-Mkt,11,1104.29,Verified transaction
+10368,2026-09-07,2026-09,North America,Enterprise,4,1049.0,Verified transaction
+10369,2026-08-19,2026-08,North America,Enterprise,1,1071.24,Verified transaction
+10370,2026-06-24,2026-06,North America,Mid-Mkt,13,843.62,Verified transaction
+10371,2026-10-03,2026-10,North America,Enterprise,13,1052.11,Verified transaction
+10372,2026-04-15,2026-04,North America,Mid-Mkt,2,1175.9,Verified transaction
+10373,2026-10-11,2026-10,North America,Mid-Mkt,4,1425.08,Verified transaction
+10374,2026-08-19,2026-08,North America,Enterprise,13,1296.49,Verified transaction
+10375,2026-09-17,2026-09,North America,Enterprise,3,1608.61,Verified transaction
+10376,2026-09-18,2026-09,North America,Enterprise,8,845.1,Verified transaction
+10377,2026-10-22,2026-10,North America,Mid-Mkt,9,1273.76,Verified transaction
+10378,2026-09-24,2026-09,North America,SMB,10,1093.64,Verified transaction
+10379,2026-09-19,2026-09,North America,Mid-Mkt,5,1618.18,Verified transaction
+10380,2026-04-07,2026-04,North America,Enterprise,5,834.4,Verified transaction
+10381,2026-08-08,2026-08,North America,Mid-Mkt,12,826.18,Verified transaction
+10382,2026-05-05,2026-05,North America,Enterprise,1,889.01,Verified transaction
+10383,2026-09-05,2026-09,North America,Mid-Mkt,4,490.46,Verified transaction
+10384,2026-08-22,2026-08,North America,Enterprise,3,908.26,Verified transaction
+10385,2026-09-27,2026-09,North America,Mid-Mkt,5,847.25,Verified transaction
+10386,2026-04-02,2026-04,North America,Enterprise,11,1085.02,Verified transaction
+10387,2026-05-22,2026-05,North America,SMB,13,1135.05,Verified transaction
+10388,2026-09-15,2026-09,North America,Enterprise,12,1536.19,Verified transaction
+10389,2026-04-22,2026-04,North America,Mid-Mkt,5,1294.17,Verified transaction
+10390,2026-04-22,2026-04,North America,SMB,11,894.89,Verified transaction
+10391,2026-04-07,2026-04,North America,Enterprise,12,810.84,Verified transaction
+10392,2026-10-05,2026-10,North America,SMB,1,1174.31,Verified transaction
+10393,2026-09-24,2026-09,North America,Mid-Mkt,4,700.56,Verified transaction
+10394,2026-07-09,2026-07,North America,Enterprise,14,1524.5,Verified transaction
+10395,2026-07-26,2026-07,North America,Enterprise,12,1354.04,Verified transaction
+10396,2026-07-06,2026-07,North America,Mid-Mkt,1,923.05,Verified transaction
+10397,2026-10-19,2026-10,North America,Enterprise,3,597.85,Verified transaction
+10398,2026-09-26,2026-09,North America,Mid-Mkt,12,1399.65,Verified transaction
+10399,2026-06-12,2026-06,North America,Enterprise,4,1015.76,Verified transaction
+10400,2026-05-06,2026-05,North America,Mid-Mkt,7,1369.31,Verified transaction
+10401,2026-05-26,2026-05,North America,Enterprise,4,628.88,Verified transaction
+10402,2026-09-06,2026-09,North America,SMB,11,889.01,Verified transaction
+10403,2026-10-01,2026-10,North America,SMB,14,1047.08,Verified transaction
+10404,2026-06-24,2026-06,North America,SMB,7,1057.99,Verified transaction
+10405,2026-04-15,2026-04,North America,Mid-Mkt,11,928.05,Verified transaction
+10406,2026-05-11,2026-05,North America,Enterprise,9,1208.54,Verified transaction
+10407,2026-10-19,2026-10,North America,Mid-Mkt,2,766.6,Verified transaction
+10408,2026-07-17,2026-07,North America,Enterprise,3,1008.49,Verified transaction
+10409,2026-10-21,2026-10,North America,Enterprise,14,1077.16,Verified transaction
+10410,2026-09-27,2026-09,North America,Enterprise,2,1180.2,Verified transaction
+10411,2026-07-19,2026-07,North America,Enterprise,4,1231.74,Verified transaction
+10412,2026-06-07,2026-06,North America,Mid-Mkt,13,751.7,Verified transaction
+10413,2026-05-03,2026-05,North America,Mid-Mkt,9,644.65,Verified transaction
+10414,2026-09-08,2026-09,North America,Enterprise,4,1379.73,Verified transaction
+10415,2026-10-13,2026-10,North America,Enterprise,1,1132.58,Verified transaction
+10416,2026-09-17,2026-09,North America,SMB,1,850.03,Verified transaction
+10417,2026-08-01,2026-08,North America,Enterprise,8,1451.22,Verified transaction
+10418,2026-04-19,2026-04,North America,Enterprise,6,1075.95,Verified transaction
+10419,2026-10-03,2026-10,North America,Enterprise,11,1354.01,Verified transaction
+10420,2026-10-05,2026-10,North America,Mid-Mkt,13,1063.36,Verified transaction
+10421,2026-07-15,2026-07,North America,Mid-Mkt,14,1584.44,Verified transaction
+10422,2026-10-23,2026-10,North America,Enterprise,2,1504.6,Verified transaction
+10423,2026-09-22,2026-09,North America,Enterprise,13,980.62,Verified transaction
+10424,2026-09-22,2026-09,North America,Mid-Mkt,11,1299.7,Verified transaction
+10425,2026-09-03,2026-09,North America,Mid-Mkt,6,1214.43,Verified transaction
+10426,2026-10-10,2026-10,North America,Enterprise,10,1403.5,Verified transaction
+10427,2026-09-21,2026-09,North America,SMB,12,793.45,Verified transaction
+10428,2026-05-02,2026-05,North America,Enterprise,9,1225.06,Verified transaction
+10429,2026-07-24,2026-07,North America,Enterprise,3,1322.41,Verified transaction
+10430,2026-10-24,2026-10,North America,SMB,14,585.93,Verified transaction
+10431,2026-06-25,2026-06,North America,Enterprise,14,736.37,Verified transaction
+10432,2026-07-15,2026-07,North America,Mid-Mkt,3,512.6,Verified transaction
+10433,2026-08-19,2026-08,North America,Enterprise,2,975.28,Verified transaction
+10434,2026-08-08,2026-08,North America,Enterprise,10,1233.29,Verified transaction
+10435,2026-09-17,2026-09,North America,SMB,8,1438.46,Verified transaction
+10436,2026-10-07,2026-10,North America,Enterprise,14,1065.08,Verified transaction
+10437,2026-06-07,2026-06,North America,SMB,3,1471.47,Verified transaction
+10438,2026-05-01,2026-05,North America,Enterprise,4,684.91,Verified transaction
+10439,2026-06-25,2026-06,North America,Enterprise,5,600.4,Verified transaction
+10440,2026-10-01,2026-10,North America,Enterprise,5,1031.19,Verified transaction
+10441,2026-09-13,2026-09,North America,Mid-Mkt,8,1146.11,Verified transaction
+10442,2026-07-08,2026-07,North America,Enterprise,5,1037.16,Verified transaction
+10443,2026-10-09,2026-10,North America,SMB,1,505.22,Verified transaction
+10444,2026-10-04,2026-10,North America,Enterprise,3,1022.41,Verified transaction
+10445,2026-10-02,2026-10,North America,SMB,8,704.68,Verified transaction
+10446,2026-10-23,2026-10,North America,Enterprise,9,1220.78,Verified transaction
+10447,2026-06-02,2026-06,North America,SMB,14,1141.55,Verified transaction
+10448,2026-09-14,2026-09,North America,Mid-Mkt,4,800.0,Verified transaction
+10449,2026-08-06,2026-08,North America,Mid-Mkt,11,911.37,Verified transaction
+10450,2026-10-03,2026-10,North America,SMB,8,768.8,Verified transaction
+10451,2026-09-03,2026-09,North America,Mid-Mkt,14,1029.32,Verified transaction
+10452,2026-10-13,2026-10,North America,Mid-Mkt,13,1295.41,Verified transaction
+10453,2026-09-02,2026-09,North America,Enterprise,13,788.01,Verified transaction
+10454,2026-05-19,2026-05,North America,Enterprise,11,1177.48,Verified transaction
+10455,2026-08-06,2026-08,North America,SMB,2,907.08,Verified transaction
+10456,2026-10-08,2026-10,North America,Mid-Mkt,1,838.43,Verified transaction
+10457,2026-10-23,2026-10,North America,Mid-Mkt,2,1017.73,Verified transaction
+10458,2026-04-10,2026-04,North America,Enterprise,12,775.07,Verified transaction
+10459,2026-05-16,2026-05,North America,Enterprise,6,900.97,Verified transaction
+10460,2026-05-02,2026-05,North America,Enterprise,2,732.55,Verified transaction
+10461,2026-09-26,2026-09,North America,Mid-Mkt,13,1559.34,Verified transaction
+10462,2026-10-24,2026-10,North America,Enterprise,12,1054.93,Verified transaction
+10463,2026-06-02,2026-06,North America,Enterprise,7,862.78,Verified transaction
+10464,2026-08-03,2026-08,North America,Enterprise,8,1101.65,Verified transaction
+10465,2026-10-23,2026-10,North America,Enterprise,14,1016.34,Verified transaction
+10466,2026-09-24,2026-09,North America,Mid-Mkt,14,987.94,Verified transaction
+10467,2026-08-23,2026-08,North America,Enterprise,11,1206.27,Verified transaction
+10468,2026-09-22,2026-09,North America,Mid-Mkt,13,1243.74,Verified transaction
+10469,2026-08-07,2026-08,North America,Enterprise,5,907.02,Verified transaction
+10470,2026-07-07,2026-07,North America,Enterprise,1,895.17,Verified transaction
+10471,2026-09-17,2026-09,North America,Enterprise,9,973.8,Verified transaction
+10472,2026-09-21,2026-09,North America,Enterprise,13,443.92,Verified transaction
+10473,2026-10-21,2026-10,North America,Enterprise,3,649.6,Verified transaction
+10474,2026-09-21,2026-09,North America,Enterprise,3,1403.04,Verified transaction
+10475,2026-10-25,2026-10,North America,Mid-Mkt,9,1475.75,Verified transaction
+10476,2026-05-22,2026-05,North America,Enterprise,1,980.6,Verified transaction
+10477,2026-08-23,2026-08,North America,Mid-Mkt,7,1196.43,Verified transaction
+10478,2026-04-10,2026-04,North America,SMB,10,1127.08,Verified transaction
+10479,2026-06-04,2026-06,North America,Mid-Mkt,8,1850.61,Verified transaction
+10480,2026-09-22,2026-09,North America,Enterprise,4,1338.39,Verified transaction
+10481,2026-10-20,2026-10,North America,Enterprise,2,1012.27,Verified transaction
+10482,2026-05-14,2026-05,North America,Enterprise,2,795.9,Verified transaction
+10483,2026-08-14,2026-08,North America,Enterprise,4,625.74,Verified transaction
+10484,2026-10-21,2026-10,North America,SMB,8,1098.9,Verified transaction
+10485,2026-06-15,2026-06,North America,Enterprise,6,847.98,Verified transaction
+10486,2026-08-04,2026-08,North America,Enterprise,13,673.89,Verified transaction
+10487,2026-09-27,2026-09,North America,Mid-Mkt,7,876.68,Verified transaction
+10488,2026-09-08,2026-09,North America,Mid-Mkt,2,762.96,Verified transaction
+10489,2026-06-12,2026-06,North America,Mid-Mkt,7,1486.77,Verified transaction
+10490,2026-07-14,2026-07,North America,Enterprise,2,1276.19,Verified transaction
+10491,2026-10-18,2026-10,North America,Enterprise,8,1043.62,Verified transaction
+10492,2026-08-02,2026-08,North America,Enterprise,11,1432.6,Verified transaction
+10493,2026-04-09,2026-04,North America,Enterprise,12,1065.93,Verified transaction
+10494,2026-10-17,2026-10,North America,Enterprise,9,820.54,Verified transaction
+10495,2026-04-17,2026-04,North America,Enterprise,10,1443.89,Verified transaction
+10496,2026-09-26,2026-09,North America,Enterprise,2,1186.59,Verified transaction
+10497,2026-06-22,2026-06,North America,Enterprise,6,774.54,Verified transaction
+10498,2026-10-17,2026-10,North America,Enterprise,7,995.95,Verified transaction
+10499,2026-07-24,2026-07,North America,Mid-Mkt,2,816.8,Verified transaction
+10500,2026-07-08,2026-07,North America,Mid-Mkt,9,684.21,Verified transaction
+10501,2026-05-06,2026-05,North America,Mid-Mkt,5,1287.83,Verified transaction
+10502,2026-07-12,2026-07,North America,Enterprise,9,1544.88,Verified transaction
+10503,2026-10-11,2026-10,North America,Enterprise,9,680.08,Verified transaction
+10504,2026-10-01,2026-10,North America,Enterprise,11,1192.88,Verified transaction
+10505,2026-07-19,2026-07,North America,Mid-Mkt,9,875.61,Verified transaction
+10506,2026-08-27,2026-08,North America,Mid-Mkt,2,918.36,Verified transaction
+10507,2026-09-12,2026-09,North America,Enterprise,4,890.84,Verified transaction
+10508,2026-10-04,2026-10,North America,SMB,2,819.84,Verified transaction
+10509,2026-09-15,2026-09,North America,Enterprise,3,1058.39,Verified transaction
+10510,2026-07-13,2026-07,North America,Enterprise,3,828.47,Verified transaction
+10511,2026-08-17,2026-08,North America,Mid-Mkt,6,1116.41,Verified transaction
+10512,2026-09-16,2026-09,North America,SMB,8,1032.57,Verified transaction
+10513,2026-04-12,2026-04,North America,Mid-Mkt,3,983.24,Verified transaction
+10514,2026-09-05,2026-09,North America,Mid-Mkt,1,808.45,Verified transaction
+10515,2026-07-26,2026-07,North America,Enterprise,7,894.92,Verified transaction
+10516,2026-10-26,2026-10,North America,Mid-Mkt,13,1243.19,Verified transaction
+10517,2026-05-01,2026-05,North America,Enterprise,12,1176.66,Verified transaction
+10518,2026-09-27,2026-09,North America,SMB,9,790.15,Verified transaction
+10519,2026-08-24,2026-08,North America,Enterprise,7,1071.68,Verified transaction
+10520,2026-09-10,2026-09,North America,Mid-Mkt,7,1242.14,Verified transaction
+10521,2026-04-21,2026-04,North America,Enterprise,5,609.28,Verified transaction
+10522,2026-09-11,2026-09,North America,Mid-Mkt,13,1187.76,Verified transaction
+10523,2026-09-05,2026-09,North America,Enterprise,1,872.48,Verified transaction
+10524,2026-09-24,2026-09,North America,Mid-Mkt,12,1194.88,Verified transaction
+10525,2026-09-11,2026-09,North America,Enterprise,1,846.17,Verified transaction
+10526,2026-09-04,2026-09,North America,Enterprise,9,573.86,Verified transaction
+10527,2026-10-09,2026-10,North America,Enterprise,5,620.22,Verified transaction
+10528,2026-06-20,2026-06,North America,Enterprise,3,1058.28,Verified transaction
+10529,2026-10-19,2026-10,North America,SMB,12,1113.61,Verified transaction
+10530,2026-08-05,2026-08,North America,Enterprise,10,809.29,Verified transaction
+10531,2026-04-17,2026-04,North America,SMB,5,1212.65,Verified transaction
+10532,2026-04-22,2026-04,North America,Enterprise,7,611.34,Verified transaction
+10533,2026-07-09,2026-07,North America,Enterprise,3,1028.43,Verified transaction
+10534,2026-10-15,2026-10,North America,Mid-Mkt,2,729.12,Verified transaction
+10535,2026-09-14,2026-09,North America,Mid-Mkt,3,875.3,Verified transaction
+10536,2026-10-12,2026-10,North America,Enterprise,9,1058.1,Verified transaction
+10537,2026-08-07,2026-08,North America,Mid-Mkt,9,820.77,Verified transaction
+10538,2026-08-13,2026-08,North America,Mid-Mkt,2,945.17,Verified transaction
+10539,2026-05-05,2026-05,North America,Enterprise,13,1308.78,Verified transaction
+10540,2026-07-04,2026-07,North America,SMB,2,894.89,Verified transaction
+10541,2026-08-16,2026-08,North America,SMB,9,1264.18,Verified transaction
+10542,2026-05-09,2026-05,North America,Mid-Mkt,6,750.37,Verified transaction
+10543,2026-06-11,2026-06,North America,Enterprise,6,1184.21,Verified transaction
+10544,2026-09-24,2026-09,North America,Mid-Mkt,6,1422.57,Verified transaction
+10545,2026-09-01,2026-09,North America,Enterprise,4,399.55,Verified transaction
+10546,2026-10-13,2026-10,North America,Enterprise,7,837.38,Verified transaction
+10547,2026-10-13,2026-10,North America,Enterprise,13,1196.57,Verified transaction
+10548,2026-09-02,2026-09,North America,Enterprise,9,992.63,Verified transaction
+10549,2026-08-24,2026-08,North America,SMB,8,1142.73,Verified transaction
+10550,2026-09-07,2026-09,North America,Mid-Mkt,4,887.81,Verified transaction
+10551,2026-10-18,2026-10,North America,Mid-Mkt,3,1068.34,Verified transaction
+10552,2026-05-06,2026-05,North America,Enterprise,12,1005.01,Verified transaction
+10553,2026-08-12,2026-08,North America,Enterprise,5,1351.0,Verified transaction
+10554,2026-10-08,2026-10,North America,Enterprise,6,1112.22,Verified transaction
+10555,2026-07-22,2026-07,North America,SMB,1,1133.97,Verified transaction
+10556,2026-09-04,2026-09,North America,Enterprise,5,938.03,Verified transaction
+10557,2026-09-11,2026-09,North America,SMB,3,918.23,Verified transaction
+10558,2026-06-13,2026-06,North America,Mid-Mkt,9,932.62,Verified transaction
+10559,2026-07-17,2026-07,North America,Enterprise,6,1148.83,Verified transaction
+10560,2026-07-22,2026-07,North America,Mid-Mkt,10,935.65,Verified transaction
+10561,2026-04-21,2026-04,North America,Enterprise,12,1121.46,Verified transaction
+10562,2026-04-15,2026-04,North America,SMB,5,1588.27,Verified transaction
+10563,2026-10-10,2026-10,North America,SMB,14,1273.44,Verified transaction
+10564,2026-07-13,2026-07,North America,Enterprise,5,960.48,Verified transaction
+10565,2026-08-06,2026-08,North America,Enterprise,8,1359.74,Verified transaction
+10566,2026-07-02,2026-07,North America,Mid-Mkt,6,939.03,Verified transaction
+10567,2026-10-17,2026-10,North America,SMB,4,512.89,Verified transaction
+10568,2026-06-14,2026-06,North America,Enterprise,10,782.17,Verified transaction
+10569,2026-08-03,2026-08,North America,Mid-Mkt,9,556.63,Verified transaction
+10570,2026-10-03,2026-10,North America,Mid-Mkt,6,953.81,Verified transaction
+10571,2026-10-17,2026-10,North America,Mid-Mkt,12,1050.52,Verified transaction
+10572,2026-06-22,2026-06,North America,Enterprise,4,1483.97,Verified transaction
+10573,2026-10-24,2026-10,North America,Mid-Mkt,13,1131.17,Verified transaction
+10574,2026-08-11,2026-08,North America,SMB,9,988.43,Verified transaction
+10575,2026-08-04,2026-08,North America,Enterprise,10,1262.54,Verified transaction
+10576,2026-05-26,2026-05,North America,Enterprise,6,467.66,Verified transaction
+10577,2026-05-01,2026-05,North America,SMB,4,1107.3,Verified transaction
+10578,2026-09-23,2026-09,North America,Enterprise,12,1247.23,Verified transaction
+10579,2026-08-16,2026-08,North America,SMB,1,659.17,Verified transaction
+10580,2026-08-08,2026-08,North America,Enterprise,12,1344.72,Verified transaction
+10581,2026-09-26,2026-09,North America,Enterprise,12,1134.2,Verified transaction
+10582,2026-10-27,2026-10,North America,SMB,6,937.14,Verified transaction
+10583,2026-05-21,2026-05,North America,Enterprise,10,1211.13,Verified transaction
+10584,2026-09-27,2026-09,North America,Enterprise,14,1639.33,Verified transaction
+10585,2026-05-09,2026-05,North America,Enterprise,2,1093.25,Verified transaction
+10586,2026-09-05,2026-09,North America,Mid-Mkt,6,1110.6,Verified transaction
+10587,2026-09-07,2026-09,North America,Enterprise,5,925.62,Verified transaction
+10588,2026-10-25,2026-10,North America,Enterprise,1,823.54,Verified transaction
+10589,2026-04-23,2026-04,North America,SMB,10,1262.78,Verified transaction
+10590,2026-04-07,2026-04,North America,Enterprise,4,821.9,Verified transaction
+10591,2026-07-25,2026-07,North America,Mid-Mkt,14,1064.42,Verified transaction
+10592,2026-06-12,2026-06,North America,Enterprise,11,920.83,Verified transaction
+10593,2026-06-21,2026-06,North America,Mid-Mkt,4,1170.93,Verified transaction
+10594,2026-10-13,2026-10,North America,Enterprise,7,1132.94,Verified transaction
+10595,2026-06-04,2026-06,North America,SMB,3,1316.95,Verified transaction
+10596,2026-07-09,2026-07,North America,Enterprise,11,912.38,Verified transaction
+10597,2026-09-08,2026-09,North America,Enterprise,1,975.15,Verified transaction
+10598,2026-08-23,2026-08,North America,Enterprise,9,789.83,Verified transaction
+10599,2026-10-24,2026-10,North America,Enterprise,8,929.56,Verified transaction
+10600,2026-04-13,2026-04,North America,Enterprise,6,1144.34,Verified transaction
+10601,2026-08-27,2026-08,North America,Enterprise,4,1243.6,Verified transaction
+10602,2026-04-08,2026-04,North America,Mid-Mkt,3,804.63,Verified transaction
+10603,2026-04-09,2026-04,North America,Enterprise,13,1273.05,Verified transaction
+10604,2026-10-02,2026-10,North America,Enterprise,2,1400.11,Verified transaction
+10605,2026-05-13,2026-05,North America,Mid-Mkt,12,1153.79,Verified transaction
+10606,2026-08-23,2026-08,North America,Mid-Mkt,12,1536.35,Verified transaction
+10607,2026-08-26,2026-08,North America,Enterprise,4,843.42,Verified transaction
+10608,2026-07-26,2026-07,North America,Enterprise,8,720.32,Verified transaction
+10609,2026-10-09,2026-10,North America,Enterprise,7,580.7,Verified transaction
+10610,2026-04-05,2026-04,North America,Mid-Mkt,8,1436.81,Verified transaction
+10611,2026-09-20,2026-09,North America,Mid-Mkt,2,1216.78,Verified transaction
+10612,2026-10-11,2026-10,North America,Enterprise,12,1031.18,Verified transaction
+10613,2026-09-22,2026-09,North America,SMB,9,1118.9,Verified transaction
+10614,2026-10-17,2026-10,North America,Mid-Mkt,11,751.47,Verified transaction
+10615,2026-04-26,2026-04,North America,Mid-Mkt,12,1685.09,Verified transaction
+10616,2026-07-11,2026-07,EMEA,SMB,8,1078.75,Verified transaction
+10617,2026-09-01,2026-09,EMEA,Mid-Mkt,11,1262.58,Verified transaction
+10618,2026-08-23,2026-08,EMEA,Enterprise,5,1110.77,Verified transaction
+10619,2026-09-04,2026-09,EMEA,SMB,7,924.71,Verified transaction
+10620,2026-10-26,2026-10,EMEA,Enterprise,2,1270.9,Verified transaction
+10621,2026-04-12,2026-04,EMEA,SMB,1,1281.01,Verified transaction
+10622,2026-09-01,2026-09,EMEA,Enterprise,11,1060.82,Verified transaction
+10623,2026-06-01,2026-06,EMEA,Enterprise,12,1159.51,Verified transaction
+10624,2026-09-21,2026-09,EMEA,Mid-Mkt,10,775.45,Verified transaction
+10625,2026-08-07,2026-08,EMEA,Mid-Mkt,2,1369.77,Verified transaction
+10626,2026-10-10,2026-10,EMEA,Mid-Mkt,8,810.18,Verified transaction
+10627,2026-05-04,2026-05,EMEA,SMB,12,860.7,Verified transaction
+10628,2026-09-19,2026-09,EMEA,Mid-Mkt,10,1061.27,Verified transaction
+10629,2026-07-11,2026-07,EMEA,Mid-Mkt,8,1336.15,Verified transaction
+10630,2026-10-18,2026-10,EMEA,SMB,11,1336.0,Verified transaction
+10631,2026-10-11,2026-10,EMEA,Mid-Mkt,13,1043.73,Verified transaction
+10632,2026-10-03,2026-10,EMEA,Enterprise,12,1246.93,Verified transaction
+10633,2026-10-03,2026-10,EMEA,SMB,10,603.73,Verified transaction
+10634,2026-09-27,2026-09,EMEA,Enterprise,1,857.07,Verified transaction
+10635,2026-06-22,2026-06,EMEA,Mid-Mkt,2,862.39,Verified transaction
+10636,2026-07-17,2026-07,EMEA,SMB,2,1372.12,Verified transaction
+10637,2026-08-22,2026-08,EMEA,Mid-Mkt,14,1216.01,Verified transaction
+10638,2026-10-20,2026-10,EMEA,Mid-Mkt,6,1093.23,Verified transaction
+10639,2026-10-25,2026-10,EMEA,Mid-Mkt,13,1118.59,Verified transaction
+10640,2026-06-10,2026-06,EMEA,Enterprise,12,1454.71,Verified transaction
+10641,2026-10-10,2026-10,EMEA,SMB,8,1000.53,Verified transaction
+10642,2026-09-01,2026-09,EMEA,Enterprise,13,701.69,Verified transaction
+10643,2026-09-24,2026-09,EMEA,Enterprise,9,1329.01,Verified transaction
+10644,2026-06-22,2026-06,EMEA,Enterprise,10,1092.49,Verified transaction
+10645,2026-04-15,2026-04,EMEA,Enterprise,5,1294.13,Verified transaction
+10646,2026-09-22,2026-09,EMEA,Enterprise,13,1033.29,Verified transaction
+10647,2026-09-22,2026-09,EMEA,Mid-Mkt,9,825.88,Verified transaction
+10648,2026-06-20,2026-06,EMEA,Enterprise,2,1150.22,Verified transaction
+10649,2026-08-11,2026-08,EMEA,Enterprise,11,1047.65,Verified transaction
+10650,2026-10-09,2026-10,EMEA,Enterprise,2,1093.3,Verified transaction
+10651,2026-10-26,2026-10,EMEA,Enterprise,9,1467.31,Verified transaction
+10652,2026-10-02,2026-10,EMEA,Mid-Mkt,12,757.95,Verified transaction
+10653,2026-07-08,2026-07,EMEA,Enterprise,9,1119.68,Verified transaction
+10654,2026-07-12,2026-07,EMEA,Enterprise,10,831.03,Verified transaction
+10655,2026-09-09,2026-09,EMEA,Enterprise,10,368.22,Verified transaction
+10656,2026-08-25,2026-08,EMEA,Enterprise,2,1032.2,Verified transaction
+10657,2026-05-16,2026-05,EMEA,Enterprise,4,1053.09,Verified transaction
+10658,2026-07-07,2026-07,EMEA,Enterprise,12,1207.88,Verified transaction
+10659,2026-08-02,2026-08,EMEA,Mid-Mkt,1,988.16,Verified transaction
+10660,2026-07-19,2026-07,EMEA,SMB,12,655.99,Verified transaction
+10661,2026-07-04,2026-07,EMEA,Enterprise,8,830.13,Verified transaction
+10662,2026-07-22,2026-07,EMEA,SMB,11,1389.04,Verified transaction
+10663,2026-04-02,2026-04,EMEA,Enterprise,9,826.42,Verified transaction
+10664,2026-09-14,2026-09,EMEA,Enterprise,2,1458.6,Verified transaction
+10665,2026-09-15,2026-09,EMEA,SMB,12,1319.29,Verified transaction
+10666,2026-09-05,2026-09,EMEA,Enterprise,12,961.97,Verified transaction
+10667,2026-06-20,2026-06,EMEA,SMB,13,854.52,Verified transaction
+10668,2026-07-07,2026-07,EMEA,Enterprise,8,1318.75,Verified transaction
+10669,2026-09-21,2026-09,EMEA,Enterprise,10,982.05,Verified transaction
+10670,2026-09-14,2026-09,EMEA,Enterprise,14,641.19,Verified transaction
+10671,2026-08-05,2026-08,EMEA,Mid-Mkt,2,1191.89,Verified transaction
+10672,2026-07-24,2026-07,EMEA,Mid-Mkt,14,1154.0,Verified transaction
+10673,2026-10-02,2026-10,EMEA,Mid-Mkt,10,1342.21,Verified transaction
+10674,2026-07-12,2026-07,EMEA,Enterprise,6,1136.32,Verified transaction
+10675,2026-08-24,2026-08,EMEA,Enterprise,6,901.52,Verified transaction
+10676,2026-09-04,2026-09,EMEA,Enterprise,13,1376.69,Verified transaction
+10677,2026-08-04,2026-08,EMEA,Enterprise,6,1402.11,Verified transaction
+10678,2026-07-14,2026-07,EMEA,SMB,13,1105.91,Verified transaction
+10679,2026-08-04,2026-08,EMEA,Enterprise,8,1060.75,Verified transaction
+10680,2026-10-25,2026-10,EMEA,Mid-Mkt,1,699.29,Verified transaction
+10681,2026-07-13,2026-07,EMEA,SMB,4,886.27,Verified transaction
+10682,2026-05-20,2026-05,EMEA,Enterprise,2,1243.74,Verified transaction
+10683,2026-07-06,2026-07,EMEA,Mid-Mkt,3,899.4,Verified transaction
+10684,2026-10-23,2026-10,EMEA,Enterprise,13,664.39,Verified transaction
+10685,2026-05-27,2026-05,EMEA,Enterprise,11,1958.27,Verified transaction
+10686,2026-10-05,2026-10,EMEA,Enterprise,4,662.68,Verified transaction
+10687,2026-08-21,2026-08,EMEA,Mid-Mkt,8,1634.56,Verified transaction
+10688,2026-10-19,2026-10,EMEA,Enterprise,14,964.67,Verified transaction
+10689,2026-10-07,2026-10,EMEA,Enterprise,14,1022.9,Verified transaction
+10690,2026-08-06,2026-08,EMEA,Enterprise,12,869.36,Verified transaction
+10691,2026-06-16,2026-06,EMEA,Enterprise,1,1249.5,Verified transaction
+10692,2026-05-13,2026-05,EMEA,Mid-Mkt,7,668.85,Verified transaction
+10693,2026-06-14,2026-06,EMEA,Mid-Mkt,13,564.21,Verified transaction
+10694,2026-09-07,2026-09,EMEA,Enterprise,14,1465.64,Verified transaction
+10695,2026-07-15,2026-07,EMEA,Enterprise,12,834.95,Verified transaction
+10696,2026-07-17,2026-07,EMEA,Mid-Mkt,9,1239.9,Verified transaction
+10697,2026-08-22,2026-08,EMEA,Enterprise,12,761.42,Verified transaction
+10698,2026-10-02,2026-10,EMEA,Mid-Mkt,5,1230.06,Verified transaction
+10699,2026-06-13,2026-06,EMEA,Enterprise,11,1484.81,Verified transaction
+10700,2026-04-20,2026-04,EMEA,Enterprise,7,907.28,Verified transaction
+10701,2026-04-08,2026-04,EMEA,Enterprise,11,539.88,Verified transaction
+10702,2026-10-14,2026-10,EMEA,Enterprise,11,1486.18,Verified transaction
+10703,2026-09-01,2026-09,EMEA,Mid-Mkt,5,1286.97,Verified transaction
+10704,2026-07-03,2026-07,EMEA,Enterprise,1,921.27,Verified transaction
+10705,2026-05-19,2026-05,EMEA,Mid-Mkt,14,988.05,Verified transaction
+10706,2026-07-22,2026-07,EMEA,SMB,14,754.83,Verified transaction
+10707,2026-05-23,2026-05,EMEA,Enterprise,8,1416.02,Verified transaction
+10708,2026-10-13,2026-10,EMEA,Mid-Mkt,11,905.29,Verified transaction
+10709,2026-10-20,2026-10,EMEA,Enterprise,3,674.35,Verified transaction
+10710,2026-08-05,2026-08,EMEA,Enterprise,9,1100.8,Verified transaction
+10711,2026-10-06,2026-10,EMEA,Mid-Mkt,9,820.31,Verified transaction
+10712,2026-06-22,2026-06,EMEA,Enterprise,2,775.9,Verified transaction
+10713,2026-09-13,2026-09,EMEA,Mid-Mkt,5,932.63,Verified transaction
+10714,2026-10-27,2026-10,EMEA,Enterprise,9,1067.55,Verified transaction
+10715,2026-07-08,2026-07,EMEA,Mid-Mkt,7,684.18,Verified transaction
+10716,2026-09-01,2026-09,EMEA,SMB,4,1406.85,Verified transaction
+10717,2026-07-12,2026-07,EMEA,SMB,7,1221.89,Verified transaction
+10718,2026-07-11,2026-07,EMEA,Mid-Mkt,7,949.54,Verified transaction
+10719,2026-05-15,2026-05,EMEA,Mid-Mkt,6,808.99,Verified transaction
+10720,2026-08-24,2026-08,EMEA,Mid-Mkt,11,1021.68,Verified transaction
+10721,2026-09-22,2026-09,EMEA,Mid-Mkt,10,1279.96,Verified transaction
+10722,2026-10-16,2026-10,EMEA,Enterprise,3,1239.51,Verified transaction
+10723,2026-09-20,2026-09,EMEA,Enterprise,14,1321.52,Verified transaction
+10724,2026-10-03,2026-10,EMEA,Enterprise,1,919.49,Verified transaction
+10725,2026-10-26,2026-10,EMEA,SMB,5,280.86,Verified transaction
+10726,2026-05-15,2026-05,EMEA,Enterprise,1,1370.97,Verified transaction
+10727,2026-08-17,2026-08,EMEA,Enterprise,2,1001.31,Verified transaction
+10728,2026-05-20,2026-05,EMEA,Enterprise,6,1219.02,Verified transaction
+10729,2026-09-08,2026-09,EMEA,Mid-Mkt,13,1481.07,Verified transaction
+10730,2026-10-16,2026-10,EMEA,Mid-Mkt,3,1680.97,Verified transaction
+10731,2026-05-01,2026-05,EMEA,Enterprise,3,875.22,Verified transaction
+10732,2026-09-03,2026-09,EMEA,Enterprise,5,1079.98,Verified transaction
+10733,2026-09-27,2026-09,EMEA,Mid-Mkt,12,1402.07,Verified transaction
+10734,2026-09-12,2026-09,EMEA,Enterprise,4,824.42,Verified transaction
+10735,2026-07-13,2026-07,EMEA,Enterprise,4,892.91,Verified transaction
+10736,2026-07-09,2026-07,EMEA,Mid-Mkt,7,891.36,Verified transaction
+10737,2026-04-04,2026-04,EMEA,Mid-Mkt,3,1037.65,Verified transaction
+10738,2026-06-22,2026-06,EMEA,Enterprise,3,987.48,Verified transaction
+10739,2026-04-06,2026-04,EMEA,Mid-Mkt,11,889.86,Verified transaction
+10740,2026-09-13,2026-09,EMEA,Mid-Mkt,11,792.69,Verified transaction
+10741,2026-05-13,2026-05,EMEA,Enterprise,13,1257.1,Verified transaction
+10742,2026-10-25,2026-10,EMEA,SMB,6,1394.49,Verified transaction
+10743,2026-08-20,2026-08,EMEA,Mid-Mkt,5,1432.34,Verified transaction
+10744,2026-09-13,2026-09,EMEA,Mid-Mkt,6,919.31,Verified transaction
+10745,2026-08-11,2026-08,EMEA,Mid-Mkt,3,1268.02,Verified transaction
+10746,2026-09-08,2026-09,EMEA,Enterprise,4,1106.73,Verified transaction
+10747,2026-10-08,2026-10,EMEA,Enterprise,10,895.9,Verified transaction
+10748,2026-05-26,2026-05,EMEA,Enterprise,3,1236.8,Verified transaction
+10749,2026-06-26,2026-06,EMEA,Enterprise,7,883.9,Verified transaction
+10750,2026-10-11,2026-10,EMEA,Enterprise,13,946.71,Verified transaction
+10751,2026-05-09,2026-05,EMEA,SMB,4,685.32,Verified transaction
+10752,2026-04-24,2026-04,EMEA,Mid-Mkt,3,923.71,Verified transaction
+10753,2026-07-16,2026-07,EMEA,Mid-Mkt,7,1111.31,Verified transaction
+10754,2026-05-19,2026-05,EMEA,SMB,12,1454.87,Verified transaction
+10755,2026-09-15,2026-09,EMEA,Mid-Mkt,7,952.64,Verified transaction
+10756,2026-06-14,2026-06,EMEA,Enterprise,11,773.77,Verified transaction
+10757,2026-10-26,2026-10,EMEA,Enterprise,10,1436.17,Verified transaction
+10758,2026-10-27,2026-10,EMEA,Enterprise,11,913.17,Verified transaction
+10759,2026-09-06,2026-09,EMEA,Mid-Mkt,2,588.23,Verified transaction
+10760,2026-09-11,2026-09,EMEA,Enterprise,3,1079.76,Verified transaction
+10761,2026-10-06,2026-10,EMEA,Mid-Mkt,14,960.14,Verified transaction
+10762,2026-06-20,2026-06,EMEA,Enterprise,6,1645.96,Verified transaction
+10763,2026-10-17,2026-10,EMEA,Mid-Mkt,10,1169.18,Verified transaction
+10764,2026-10-01,2026-10,EMEA,Mid-Mkt,3,1006.76,Verified transaction
+10765,2026-09-08,2026-09,EMEA,Mid-Mkt,8,803.47,Verified transaction
+10766,2026-09-27,2026-09,EMEA,SMB,4,1131.24,Verified transaction
+10767,2026-06-22,2026-06,EMEA,Mid-Mkt,8,1425.55,Verified transaction
+10768,2026-08-07,2026-08,EMEA,SMB,11,1126.45,Verified transaction
+10769,2026-10-07,2026-10,EMEA,SMB,13,823.6,Verified transaction
+10770,2026-04-04,2026-04,EMEA,Mid-Mkt,9,1185.75,Verified transaction
+10771,2026-10-12,2026-10,EMEA,Mid-Mkt,10,1032.29,Verified transaction
+10772,2026-06-06,2026-06,EMEA,Enterprise,14,1162.19,Verified transaction
+10773,2026-05-12,2026-05,EMEA,Enterprise,11,952.3,Verified transaction
+10774,2026-05-19,2026-05,EMEA,Mid-Mkt,5,946.16,Verified transaction
+10775,2026-04-05,2026-04,EMEA,Enterprise,14,935.84,Verified transaction
+10776,2026-08-21,2026-08,EMEA,Enterprise,8,1291.14,Verified transaction
+10777,2026-06-16,2026-06,EMEA,SMB,9,948.79,Verified transaction
+10778,2026-10-13,2026-10,EMEA,SMB,9,924.88,Verified transaction
+10779,2026-09-22,2026-09,EMEA,SMB,6,798.88,Verified transaction
+10780,2026-05-25,2026-05,EMEA,Enterprise,4,1163.6,Verified transaction
+10781,2026-09-22,2026-09,EMEA,Enterprise,4,1126.42,Verified transaction
+10782,2026-10-11,2026-10,EMEA,Enterprise,1,927.75,Verified transaction
+10783,2026-09-07,2026-09,EMEA,Enterprise,14,859.66,Verified transaction
+10784,2026-04-26,2026-04,EMEA,Enterprise,11,1535.13,Verified transaction
+10785,2026-10-22,2026-10,EMEA,Enterprise,9,553.73,Verified transaction
+10786,2026-10-23,2026-10,EMEA,SMB,13,1173.83,Verified transaction
+10787,2026-05-23,2026-05,EMEA,Mid-Mkt,2,1382.36,Verified transaction
+10788,2026-04-11,2026-04,EMEA,Enterprise,9,160.19,Verified transaction
+10789,2026-08-26,2026-08,EMEA,Enterprise,9,1252.45,Verified transaction
+10790,2026-05-22,2026-05,EMEA,Enterprise,13,987.45,Verified transaction
+10791,2026-10-19,2026-10,EMEA,Enterprise,1,1111.88,Verified transaction
+10792,2026-07-04,2026-07,EMEA,SMB,14,960.54,Verified transaction
+10793,2026-10-14,2026-10,EMEA,Enterprise,3,1325.93,Verified transaction
+10794,2026-09-17,2026-09,EMEA,Enterprise,3,1139.85,Verified transaction
+10795,2026-06-16,2026-06,EMEA,Enterprise,14,1079.4,Verified transaction
+10796,2026-05-20,2026-05,EMEA,Enterprise,13,810.16,Verified transaction
+10797,2026-09-13,2026-09,EMEA,Mid-Mkt,14,1536.73,Verified transaction
+10798,2026-10-24,2026-10,EMEA,Mid-Mkt,9,1047.58,Verified transaction
+10799,2026-10-19,2026-10,EMEA,Mid-Mkt,6,1643.19,Verified transaction
+10800,2026-07-10,2026-07,EMEA,Enterprise,11,1548.56,Verified transaction
+10801,2026-06-15,2026-06,EMEA,Mid-Mkt,5,580.4,Verified transaction
+10802,2026-04-22,2026-04,EMEA,Mid-Mkt,4,873.88,Verified transaction
+10803,2026-09-26,2026-09,EMEA,SMB,6,774.09,Verified transaction
+10804,2026-04-23,2026-04,EMEA,Enterprise,9,1032.39,Verified transaction
+10805,2026-08-10,2026-08,EMEA,Enterprise,7,1093.88,Verified transaction
+10806,2026-09-22,2026-09,EMEA,Mid-Mkt,1,1105.05,Verified transaction
+10807,2026-10-18,2026-10,EMEA,Mid-Mkt,1,1320.38,Verified transaction
+10808,2026-07-09,2026-07,EMEA,Enterprise,10,1435.18,Verified transaction
+10809,2026-06-10,2026-06,EMEA,Enterprise,9,1297.74,Verified transaction
+10810,2026-09-07,2026-09,EMEA,Enterprise,13,898.44,Verified transaction
+10811,2026-09-18,2026-09,EMEA,SMB,6,840.69,Verified transaction
+10812,2026-07-27,2026-07,EMEA,Enterprise,4,1045.71,Verified transaction
+10813,2026-10-01,2026-10,EMEA,SMB,1,1156.31,Verified transaction
+10814,2026-10-12,2026-10,EMEA,Enterprise,5,997.13,Verified transaction
+10815,2026-06-02,2026-06,EMEA,SMB,4,693.48,Verified transaction
+10816,2026-06-17,2026-06,EMEA,Mid-Mkt,4,1223.17,Verified transaction
+10817,2026-08-11,2026-08,EMEA,Enterprise,6,942.5,Verified transaction
+10818,2026-10-26,2026-10,EMEA,SMB,4,934.61,Verified transaction
+10819,2026-04-01,2026-04,EMEA,Enterprise,7,1030.72,Verified transaction
+10820,2026-09-18,2026-09,EMEA,SMB,9,982.31,Verified transaction
+10821,2026-09-03,2026-09,EMEA,Mid-Mkt,8,949.24,Verified transaction
+10822,2026-06-24,2026-06,EMEA,Enterprise,3,710.56,Verified transaction
+10823,2026-09-04,2026-09,EMEA,Mid-Mkt,2,1015.66,Verified transaction
+10824,2026-10-20,2026-10,EMEA,SMB,11,1228.63,Verified transaction
+10825,2026-04-11,2026-04,EMEA,Enterprise,11,1114.12,Verified transaction
+10826,2026-07-14,2026-07,EMEA,Mid-Mkt,9,1292.68,Verified transaction
+10827,2026-08-18,2026-08,EMEA,Mid-Mkt,12,854.66,Verified transaction
+10828,2026-10-16,2026-10,EMEA,Mid-Mkt,3,711.1,Verified transaction
+10829,2026-10-15,2026-10,EMEA,Enterprise,11,980.76,Verified transaction
+10830,2026-08-27,2026-08,EMEA,Enterprise,4,884.52,Verified transaction
+10831,2026-09-05,2026-09,EMEA,Enterprise,1,911.66,Verified transaction
+10832,2026-08-07,2026-08,EMEA,Mid-Mkt,14,1100.31,Verified transaction
+10833,2026-08-26,2026-08,EMEA,Enterprise,7,913.56,Verified transaction
+10834,2026-07-09,2026-07,EMEA,SMB,4,718.41,Verified transaction
+10835,2026-06-22,2026-06,EMEA,Enterprise,11,898.95,Verified transaction
+10836,2026-07-02,2026-07,EMEA,Mid-Mkt,12,1133.83,Verified transaction
+10837,2026-08-12,2026-08,EMEA,Enterprise,14,1220.41,Verified transaction
+10838,2026-04-04,2026-04,EMEA,Enterprise,2,1217.78,Verified transaction
+10839,2026-10-26,2026-10,EMEA,Enterprise,5,1155.88,Verified transaction
+10840,2026-05-07,2026-05,EMEA,Enterprise,13,1001.07,Verified transaction
+10841,2026-06-01,2026-06,EMEA,Mid-Mkt,10,1150.77,Verified transaction
+10842,2026-08-26,2026-08,EMEA,SMB,7,1033.93,Verified transaction
+10843,2026-09-26,2026-09,EMEA,Mid-Mkt,13,1074.53,Verified transaction
+10844,2026-05-06,2026-05,EMEA,SMB,6,799.59,Verified transaction
+10845,2026-07-12,2026-07,EMEA,SMB,8,1056.45,Verified transaction
+10846,2026-10-24,2026-10,EMEA,Mid-Mkt,6,1143.91,Verified transaction
+10847,2026-06-19,2026-06,EMEA,Mid-Mkt,5,1134.11,Verified transaction
+10848,2026-07-18,2026-07,EMEA,Mid-Mkt,14,708.63,Verified transaction
+10849,2026-10-05,2026-10,EMEA,Enterprise,14,1070.14,Verified transaction
+10850,2026-04-25,2026-04,EMEA,Mid-Mkt,10,667.78,Verified transaction
+10851,2026-08-01,2026-08,EMEA,Enterprise,10,1090.36,Verified transaction
+10852,2026-07-05,2026-07,EMEA,Mid-Mkt,12,861.77,Verified transaction
+10853,2026-07-22,2026-07,EMEA,Mid-Mkt,14,1490.58,Verified transaction
+10854,2026-07-27,2026-07,EMEA,Enterprise,7,1076.14,Verified transaction
+10855,2026-05-09,2026-05,EMEA,Enterprise,6,1254.29,Verified transaction
+10856,2026-07-21,2026-07,EMEA,SMB,12,1596.45,Verified transaction
+10857,2026-04-23,2026-04,EMEA,Mid-Mkt,13,831.44,Verified transaction
+10858,2026-10-01,2026-10,EMEA,Enterprise,11,1158.81,Verified transaction
+10859,2026-07-21,2026-07,EMEA,Mid-Mkt,2,735.17,Verified transaction
+10860,2026-08-20,2026-08,EMEA,Mid-Mkt,7,1135.09,Verified transaction
+10861,2026-10-21,2026-10,EMEA,Enterprise,12,1506.27,Verified transaction
+10862,2026-09-22,2026-09,EMEA,SMB,2,880.95,Verified transaction
+10863,2026-04-03,2026-04,EMEA,Mid-Mkt,7,813.53,Verified transaction
+10864,2026-10-11,2026-10,EMEA,Enterprise,2,1021.17,Verified transaction
+10865,2026-06-12,2026-06,EMEA,Mid-Mkt,6,1579.45,Verified transaction
+10866,2026-05-05,2026-05,EMEA,SMB,10,1246.42,Verified transaction
+10867,2026-10-01,2026-10,EMEA,Enterprise,12,808.58,Verified transaction
+10868,2026-08-27,2026-08,EMEA,Enterprise,10,1425.12,Verified transaction
+10869,2026-08-11,2026-08,EMEA,Enterprise,4,612.61,Verified transaction
+10870,2026-06-27,2026-06,EMEA,Mid-Mkt,2,1603.16,Verified transaction
+10871,2026-08-04,2026-08,EMEA,Mid-Mkt,1,1268.73,Verified transaction
+10872,2026-07-02,2026-07,EMEA,Mid-Mkt,13,1505.71,Verified transaction
+10873,2026-10-24,2026-10,EMEA,SMB,6,614.51,Verified transaction
+10874,2026-06-02,2026-06,EMEA,Mid-Mkt,12,1089.25,Verified transaction
+10875,2026-10-06,2026-10,EMEA,Enterprise,10,1010.01,Verified transaction
+10876,2026-08-25,2026-08,EMEA,Enterprise,7,781.92,Verified transaction
+10877,2026-10-25,2026-10,EMEA,Enterprise,5,706.41,Verified transaction
+10878,2026-09-23,2026-09,EMEA,Enterprise,11,1177.46,Verified transaction
+10879,2026-09-16,2026-09,EMEA,Mid-Mkt,14,1201.14,Verified transaction
+10880,2026-07-07,2026-07,EMEA,SMB,12,1384.6,Verified transaction
+10881,2026-06-19,2026-06,EMEA,Enterprise,7,913.47,Verified transaction
+10882,2026-06-17,2026-06,EMEA,Mid-Mkt,9,1007.99,Verified transaction
+10883,2026-10-26,2026-10,EMEA,Mid-Mkt,13,683.82,Verified transaction
+10884,2026-10-22,2026-10,EMEA,Enterprise,5,1447.51,Verified transaction
+10885,2026-08-23,2026-08,EMEA,Enterprise,5,1063.16,Verified transaction
+10886,2026-05-10,2026-05,EMEA,Enterprise,5,1233.76,Verified transaction
+10887,2026-07-27,2026-07,EMEA,Enterprise,10,1242.99,Verified transaction
+10888,2026-09-27,2026-09,EMEA,SMB,7,1426.17,Verified transaction
+10889,2026-08-26,2026-08,EMEA,Enterprise,7,827.79,Verified transaction
+10890,2026-10-27,2026-10,EMEA,Enterprise,3,1227.23,Verified transaction
+10891,2026-10-19,2026-10,EMEA,Enterprise,10,1038.45,Verified transaction
+10892,2026-06-15,2026-06,EMEA,SMB,3,1595.09,Verified transaction
+10893,2026-08-06,2026-08,EMEA,Enterprise,12,827.01,Verified transaction
+10894,2026-08-15,2026-08,EMEA,Enterprise,6,1351.02,Verified transaction
+10895,2026-07-13,2026-07,EMEA,Enterprise,13,1136.51,Verified transaction
+10896,2026-06-19,2026-06,EMEA,Enterprise,3,1122.8,Verified transaction
+10897,2026-04-08,2026-04,EMEA,Enterprise,8,1059.1,Verified transaction
+10898,2026-10-23,2026-10,EMEA,Mid-Mkt,10,1396.8,Verified transaction
+10899,2026-08-20,2026-08,EMEA,Enterprise,4,1113.92,Verified transaction
+10900,2026-08-19,2026-08,EMEA,Enterprise,5,646.74,Verified transaction
+10901,2026-10-03,2026-10,EMEA,Mid-Mkt,13,1363.58,Verified transaction
+10902,2026-10-08,2026-10,EMEA,Enterprise,7,1315.69,Verified transaction
+10903,2026-05-16,2026-05,EMEA,Enterprise,13,1198.38,Verified transaction
+10904,2026-09-03,2026-09,EMEA,Enterprise,9,750.18,Verified transaction
+10905,2026-08-14,2026-08,EMEA,SMB,13,790.76,Verified transaction
+10906,2026-10-21,2026-10,EMEA,Enterprise,9,554.51,Verified transaction
+10907,2026-09-07,2026-09,EMEA,SMB,7,1165.25,Verified transaction
+10908,2026-09-06,2026-09,EMEA,Mid-Mkt,2,692.42,Verified transaction
+10909,2026-07-09,2026-07,EMEA,Enterprise,6,595.97,Verified transaction
+10910,2026-10-24,2026-10,EMEA,SMB,1,1378.07,Verified transaction
+10911,2026-04-05,2026-04,EMEA,Enterprise,12,1245.67,Verified transaction
+10912,2026-05-01,2026-05,EMEA,Enterprise,10,957.95,Verified transaction
+10913,2026-07-11,2026-07,EMEA,Mid-Mkt,14,1009.97,Verified transaction
+10914,2026-04-08,2026-04,EMEA,Mid-Mkt,8,416.08,Verified transaction
+10915,2026-06-17,2026-06,EMEA,Mid-Mkt,9,1284.48,Verified transaction
+10916,2026-10-18,2026-10,EMEA,Enterprise,12,864.01,Verified transaction
+10917,2026-10-25,2026-10,EMEA,Enterprise,1,1131.27,Verified transaction
+10918,2026-07-26,2026-07,EMEA,Mid-Mkt,14,394.86,Verified transaction
+10919,2026-06-16,2026-06,EMEA,Enterprise,14,1300.37,Verified transaction
+10920,2026-07-09,2026-07,EMEA,Enterprise,4,848.31,Verified transaction
+10921,2026-07-25,2026-07,EMEA,Enterprise,7,685.5,Verified transaction
+10922,2026-04-11,2026-04,EMEA,Enterprise,6,956.27,Verified transaction
+10923,2026-10-15,2026-10,EMEA,SMB,5,889.18,Verified transaction
+10924,2026-06-11,2026-06,EMEA,Enterprise,9,1325.64,Verified transaction
+10925,2026-08-18,2026-08,EMEA,SMB,14,935.16,Verified transaction
+10926,2026-04-13,2026-04,EMEA,Enterprise,11,1400.97,Verified transaction
+10927,2026-10-14,2026-10,EMEA,Mid-Mkt,12,1131.24,Verified transaction
+10928,2026-09-18,2026-09,EMEA,Enterprise,11,1278.64,Verified transaction
+10929,2026-10-25,2026-10,EMEA,Enterprise,12,1044.42,Verified transaction
+10930,2026-10-19,2026-10,EMEA,Enterprise,8,1377.31,Verified transaction
+10931,2026-07-27,2026-07,EMEA,Enterprise,9,743.61,Verified transaction
+10932,2026-06-08,2026-06,EMEA,Enterprise,4,1074.67,Verified transaction
+10933,2026-09-01,2026-09,EMEA,SMB,4,941.42,Verified transaction
+10934,2026-07-14,2026-07,EMEA,Mid-Mkt,9,1409.85,Verified transaction
+10935,2026-09-02,2026-09,EMEA,Enterprise,3,1436.61,Verified transaction
+10936,2026-04-26,2026-04,EMEA,Enterprise,8,1045.1,Verified transaction
+10937,2026-04-06,2026-04,EMEA,Enterprise,8,707.58,Verified transaction
+10938,2026-08-16,2026-08,EMEA,Mid-Mkt,7,1156.57,Verified transaction
+10939,2026-09-13,2026-09,EMEA,Mid-Mkt,13,610.11,Verified transaction
+10940,2026-09-05,2026-09,EMEA,SMB,9,1469.81,Verified transaction
+10941,2026-05-20,2026-05,EMEA,Enterprise,6,921.37,Verified transaction
+10942,2026-08-18,2026-08,EMEA,Enterprise,2,1037.0,Verified transaction
+10943,2026-06-02,2026-06,EMEA,Enterprise,10,867.09,Verified transaction
+10944,2026-05-23,2026-05,EMEA,Mid-Mkt,13,809.4,Verified transaction
+10945,2026-08-18,2026-08,EMEA,Mid-Mkt,12,1237.6,Verified transaction
+10946,2026-05-15,2026-05,EMEA,Mid-Mkt,13,1003.55,Verified transaction
+10947,2026-06-18,2026-06,EMEA,Mid-Mkt,9,1056.09,Verified transaction
+10948,2026-07-23,2026-07,EMEA,Enterprise,11,782.72,Verified transaction
+10949,2026-06-19,2026-06,EMEA,Mid-Mkt,3,1268.63,Verified transaction
+10950,2026-05-07,2026-05,EMEA,Enterprise,5,1295.21,Verified transaction
+10951,2026-05-26,2026-05,EMEA,Mid-Mkt,14,990.41,Verified transaction
+10952,2026-06-14,2026-06,EMEA,Enterprise,6,1376.23,Verified transaction
+10953,2026-04-13,2026-04,EMEA,Enterprise,12,1017.79,Verified transaction
+10954,2026-09-24,2026-09,EMEA,SMB,9,1248.7,Verified transaction
+10955,2026-07-01,2026-07,EMEA,SMB,3,621.0,Verified transaction
+10956,2026-07-11,2026-07,EMEA,Mid-Mkt,7,1137.32,Verified transaction
+10957,2026-07-22,2026-07,EMEA,Enterprise,7,974.06,Verified transaction
+10958,2026-09-24,2026-09,EMEA,Mid-Mkt,6,1085.62,Verified transaction
+10959,2026-10-19,2026-10,EMEA,Enterprise,2,1073.9,Verified transaction
+10960,2026-09-12,2026-09,EMEA,SMB,7,1077.83,Verified transaction
+10961,2026-09-27,2026-09,EMEA,Enterprise,1,1205.84,Verified transaction
+10962,2026-08-19,2026-08,EMEA,SMB,12,897.34,Verified transaction
+10963,2026-09-27,2026-09,EMEA,SMB,4,1193.66,Verified transaction
+10964,2026-08-17,2026-08,EMEA,Mid-Mkt,5,1366.98,Verified transaction
+10965,2026-06-26,2026-06,EMEA,Enterprise,3,676.59,Verified transaction
+10966,2026-06-02,2026-06,EMEA,Enterprise,3,841.07,Verified transaction
+10967,2026-07-08,2026-07,EMEA,SMB,6,852.05,Verified transaction
+10968,2026-10-13,2026-10,EMEA,Enterprise,14,759.69,Verified transaction
+10969,2026-08-23,2026-08,EMEA,SMB,12,920.97,Verified transaction
+10970,2026-09-22,2026-09,EMEA,Enterprise,6,1314.89,Verified transaction
+10971,2026-07-16,2026-07,EMEA,Enterprise,12,1423.16,Verified transaction
+10972,2026-08-16,2026-08,EMEA,SMB,3,1072.73,Verified transaction
+10973,2026-05-13,2026-05,EMEA,Mid-Mkt,14,960.28,Verified transaction
+10974,2026-05-08,2026-05,EMEA,Mid-Mkt,12,1254.75,Verified transaction
+10975,2026-10-23,2026-10,EMEA,Mid-Mkt,7,427.41,Verified transaction
+10976,2026-09-22,2026-09,EMEA,Enterprise,5,769.33,Verified transaction
+10977,2026-07-26,2026-07,EMEA,Mid-Mkt,8,438.47,Verified transaction
+10978,2026-10-21,2026-10,EMEA,Enterprise,9,766.58,Verified transaction
+10979,2026-06-09,2026-06,EMEA,SMB,1,844.61,Verified transaction
+10980,2026-10-06,2026-10,EMEA,SMB,7,1431.03,Verified transaction
+10981,2026-07-19,2026-07,EMEA,Enterprise,7,323.67,Verified transaction
+10982,2026-07-11,2026-07,EMEA,Mid-Mkt,11,936.13,Verified transaction
+10983,2026-07-23,2026-07,EMEA,Mid-Mkt,14,1206.85,Verified transaction
+10984,2026-05-13,2026-05,EMEA,Enterprise,11,1152.29,Verified transaction
+10985,2026-05-18,2026-05,EMEA,SMB,7,1426.86,Verified transaction
+10986,2026-09-15,2026-09,EMEA,Enterprise,1,1087.06,Verified transaction
+10987,2026-10-21,2026-10,EMEA,Enterprise,9,1142.77,Verified transaction
+10988,2026-10-07,2026-10,EMEA,Enterprise,7,564.68,Verified transaction
+10989,2026-05-27,2026-05,EMEA,Enterprise,13,786.81,Verified transaction
+10990,2026-08-12,2026-08,EMEA,Mid-Mkt,2,579.26,Verified transaction
+10991,2026-05-24,2026-05,EMEA,Mid-Mkt,3,1194.58,Verified transaction
+10992,2026-04-15,2026-04,EMEA,Mid-Mkt,8,1136.08,Verified transaction
+10993,2026-09-19,2026-09,EMEA,Mid-Mkt,10,1126.9,Verified transaction
+10994,2026-08-07,2026-08,EMEA,Enterprise,2,814.72,Verified transaction
+10995,2026-05-16,2026-05,EMEA,Enterprise,4,790.81,Verified transaction
+10996,2026-04-27,2026-04,EMEA,Enterprise,6,1099.7,Verified transaction
+10997,2026-10-27,2026-10,EMEA,Enterprise,9,870.11,Verified transaction
+10998,2026-04-21,2026-04,EMEA,Mid-Mkt,13,778.41,Verified transaction
+10999,2026-08-25,2026-08,EMEA,Enterprise,5,912.17,Verified transaction
+11000,2026-08-26,2026-08,EMEA,Enterprise,8,872.37,Verified transaction
+11001,2026-05-16,2026-05,EMEA,Enterprise,13,818.56,Verified transaction
+11002,2026-05-13,2026-05,EMEA,SMB,1,724.76,Verified transaction
+11003,2026-07-23,2026-07,EMEA,SMB,4,1162.21,Verified transaction
+11004,2026-10-05,2026-10,EMEA,Mid-Mkt,6,1451.5,Verified transaction
+11005,2026-08-21,2026-08,EMEA,SMB,12,1034.8,Verified transaction
+11006,2026-09-17,2026-09,EMEA,Mid-Mkt,12,1103.1,Verified transaction
+11007,2026-10-09,2026-10,EMEA,Mid-Mkt,2,1185.11,Verified transaction
+11008,2026-10-25,2026-10,EMEA,Enterprise,10,1140.75,Verified transaction
+11009,2026-08-18,2026-08,EMEA,Mid-Mkt,9,823.73,Verified transaction
+11010,2026-08-06,2026-08,EMEA,Mid-Mkt,11,1494.29,Verified transaction
+11011,2026-09-25,2026-09,EMEA,Mid-Mkt,13,847.14,Verified transaction
+11012,2026-09-06,2026-09,EMEA,Mid-Mkt,6,1214.3,Verified transaction
+11013,2026-08-13,2026-08,EMEA,Enterprise,11,1183.5,Verified transaction
+11014,2026-09-14,2026-09,EMEA,Mid-Mkt,2,533.35,Verified transaction
+11015,2026-04-08,2026-04,EMEA,SMB,3,951.24,Verified transaction
+11016,2026-07-12,2026-07,APAC,Enterprise,2,1066.69,Verified transaction
+11017,2026-09-11,2026-09,APAC,Enterprise,14,1022.05,Verified transaction
+11018,2026-04-22,2026-04,APAC,Enterprise,7,710.17,Verified transaction
+11019,2026-09-16,2026-09,APAC,Mid-Mkt,4,1113.01,Verified transaction
+11020,2026-10-06,2026-10,APAC,Enterprise,7,852.81,Verified transaction
+11021,2026-09-04,2026-09,APAC,Enterprise,8,475.96,Verified transaction
+11022,2026-05-25,2026-05,APAC,Mid-Mkt,1,1365.92,Verified transaction
+11023,2026-09-07,2026-09,APAC,Mid-Mkt,9,1303.81,Verified transaction
+11024,2026-10-12,2026-10,APAC,Enterprise,10,1065.38,Verified transaction
+11025,2026-08-05,2026-08,APAC,Enterprise,12,1112.03,Verified transaction
+11026,2026-10-18,2026-10,APAC,Enterprise,10,1334.29,Verified transaction
+11027,2026-09-06,2026-09,APAC,Enterprise,12,1110.79,Verified transaction
+11028,2026-10-12,2026-10,APAC,Enterprise,7,1289.51,Verified transaction
+11029,2026-09-18,2026-09,APAC,Mid-Mkt,2,973.58,Verified transaction
+11030,2026-05-10,2026-05,APAC,Mid-Mkt,14,1396.78,Verified transaction
+11031,2026-07-12,2026-07,APAC,Mid-Mkt,10,1136.15,Verified transaction
+11032,2026-06-17,2026-06,APAC,Enterprise,4,1102.82,Verified transaction
+11033,2026-10-07,2026-10,APAC,Mid-Mkt,14,717.84,Verified transaction
+11034,2026-10-09,2026-10,APAC,Enterprise,3,1127.25,Verified transaction
+11035,2026-09-27,2026-09,APAC,Enterprise,7,833.04,Verified transaction
+11036,2026-07-07,2026-07,APAC,Mid-Mkt,7,883.96,Verified transaction
+11037,2026-06-02,2026-06,APAC,Enterprise,6,837.4,Verified transaction
+11038,2026-09-18,2026-09,APAC,Enterprise,6,771.43,Verified transaction
+11039,2026-08-13,2026-08,APAC,SMB,10,1610.51,Verified transaction
+11040,2026-06-19,2026-06,APAC,Enterprise,14,1401.87,Verified transaction
+11041,2026-09-02,2026-09,APAC,Mid-Mkt,12,1556.76,Verified transaction
+11042,2026-04-15,2026-04,APAC,Enterprise,14,730.24,Verified transaction
+11043,2026-07-06,2026-07,APAC,Mid-Mkt,2,1070.53,Verified transaction
+11044,2026-08-05,2026-08,APAC,Enterprise,2,711.67,Verified transaction
+11045,2026-05-03,2026-05,APAC,Enterprise,3,868.87,Verified transaction
+11046,2026-10-22,2026-10,APAC,Mid-Mkt,6,810.38,Verified transaction
+11047,2026-06-10,2026-06,APAC,Enterprise,3,1377.75,Verified transaction
+11048,2026-05-03,2026-05,APAC,Enterprise,13,947.61,Verified transaction
+11049,2026-06-12,2026-06,APAC,Enterprise,13,1332.73,Verified transaction
+11050,2026-10-16,2026-10,APAC,Enterprise,1,1210.65,Verified transaction
+11051,2026-08-07,2026-08,APAC,Enterprise,13,1657.54,Verified transaction
+11052,2026-09-24,2026-09,APAC,Enterprise,2,662.78,Verified transaction
+11053,2026-04-04,2026-04,APAC,SMB,10,1382.91,Verified transaction
+11054,2026-04-07,2026-04,APAC,Enterprise,8,1353.25,Verified transaction
+11055,2026-08-17,2026-08,APAC,Enterprise,4,795.85,Verified transaction
+11056,2026-10-06,2026-10,APAC,Enterprise,3,1316.62,Verified transaction
+11057,2026-10-05,2026-10,APAC,Enterprise,10,1140.19,Verified transaction
+11058,2026-05-09,2026-05,APAC,SMB,11,991.98,Verified transaction
+11059,2026-08-13,2026-08,APAC,Enterprise,3,835.14,Verified transaction
+11060,2026-10-21,2026-10,APAC,SMB,8,862.71,Verified transaction
+11061,2026-07-06,2026-07,APAC,Enterprise,4,1590.8,Verified transaction
+11062,2026-10-24,2026-10,APAC,Mid-Mkt,11,1051.98,Verified transaction
+11063,2026-05-03,2026-05,APAC,Enterprise,3,1257.46,Verified transaction
+11064,2026-10-04,2026-10,APAC,SMB,9,843.83,Verified transaction
+11065,2026-09-05,2026-09,APAC,Mid-Mkt,8,846.74,Verified transaction
+11066,2026-10-16,2026-10,APAC,Enterprise,6,1336.31,Verified transaction
+11067,2026-09-03,2026-09,APAC,Enterprise,8,696.93,Verified transaction
+11068,2026-07-12,2026-07,APAC,Enterprise,9,942.62,Verified transaction
+11069,2026-10-08,2026-10,APAC,SMB,13,1060.75,Verified transaction
+11070,2026-07-04,2026-07,APAC,Enterprise,14,1081.08,Verified transaction
+11071,2026-07-14,2026-07,APAC,Enterprise,13,1004.71,Verified transaction
+11072,2026-09-27,2026-09,APAC,Mid-Mkt,6,1155.88,Verified transaction
+11073,2026-10-17,2026-10,APAC,Enterprise,4,1233.98,Verified transaction
+11074,2026-10-08,2026-10,APAC,SMB,1,1244.97,Verified transaction
+11075,2026-06-03,2026-06,APAC,Mid-Mkt,1,792.58,Verified transaction
+11076,2026-10-09,2026-10,APAC,Mid-Mkt,2,977.08,Verified transaction
+11077,2026-09-25,2026-09,APAC,SMB,13,1365.96,Verified transaction
+11078,2026-04-20,2026-04,APAC,Enterprise,2,1287.05,Verified transaction
+11079,2026-07-20,2026-07,APAC,Enterprise,12,690.81,Verified transaction
+11080,2026-07-11,2026-07,APAC,Enterprise,11,1144.22,Verified transaction
+11081,2026-07-26,2026-07,APAC,Enterprise,6,531.62,Verified transaction
+11082,2026-10-15,2026-10,APAC,Mid-Mkt,11,1064.14,Verified transaction
+11083,2026-09-23,2026-09,APAC,SMB,3,1550.81,Verified transaction
+11084,2026-09-03,2026-09,APAC,Enterprise,12,802.55,Verified transaction
+11085,2026-10-26,2026-10,APAC,Enterprise,12,832.41,Verified transaction
+11086,2026-07-24,2026-07,APAC,SMB,5,1252.7,Verified transaction
+11087,2026-10-20,2026-10,APAC,Enterprise,7,646.12,Verified transaction
+11088,2026-08-07,2026-08,APAC,Enterprise,13,885.42,Verified transaction
+11089,2026-10-09,2026-10,APAC,Enterprise,9,1208.63,Verified transaction
+11090,2026-06-21,2026-06,APAC,SMB,13,885.01,Verified transaction
+11091,2026-10-12,2026-10,APAC,Mid-Mkt,13,989.75,Verified transaction
+11092,2026-06-24,2026-06,APAC,Mid-Mkt,10,1247.48,Verified transaction
+11093,2026-07-01,2026-07,APAC,Mid-Mkt,9,1162.64,Verified transaction
+11094,2026-09-08,2026-09,APAC,Enterprise,6,1121.96,Verified transaction
+11095,2026-07-16,2026-07,APAC,Enterprise,13,962.63,Verified transaction
+11096,2026-09-03,2026-09,APAC,SMB,3,1149.11,Verified transaction
+11097,2026-08-24,2026-08,APAC,Enterprise,5,1019.26,Verified transaction
+11098,2026-09-26,2026-09,APAC,Mid-Mkt,11,1172.18,Verified transaction
+11099,2026-06-07,2026-06,APAC,SMB,5,921.13,Verified transaction
+11100,2026-04-24,2026-04,APAC,Mid-Mkt,10,1003.79,Verified transaction
+11101,2026-07-10,2026-07,APAC,Mid-Mkt,4,791.49,Verified transaction
+11102,2026-08-02,2026-08,APAC,Mid-Mkt,3,1042.59,Verified transaction
+11103,2026-05-08,2026-05,APAC,SMB,11,838.55,Verified transaction
+11104,2026-07-13,2026-07,APAC,Enterprise,7,758.86,Verified transaction
+11105,2026-07-13,2026-07,APAC,Enterprise,2,1119.81,Verified transaction
+11106,2026-04-06,2026-04,APAC,Enterprise,9,1107.74,Verified transaction
+11107,2026-09-20,2026-09,APAC,Mid-Mkt,9,1257.65,Verified transaction
+11108,2026-10-02,2026-10,APAC,Enterprise,2,938.43,Verified transaction
+11109,2026-05-16,2026-05,APAC,Mid-Mkt,9,1159.1,Verified transaction
+11110,2026-09-12,2026-09,APAC,Enterprise,7,1196.63,Verified transaction
+11111,2026-09-07,2026-09,APAC,Mid-Mkt,1,1168.75,Verified transaction
+11112,2026-08-13,2026-08,APAC,Enterprise,11,834.69,Verified transaction
+11113,2026-09-06,2026-09,APAC,Mid-Mkt,13,1091.07,Verified transaction
+11114,2026-08-23,2026-08,APAC,Enterprise,11,1147.55,Verified transaction
+11115,2026-08-14,2026-08,APAC,Enterprise,6,1053.69,Verified transaction
+11116,2026-04-06,2026-04,APAC,Enterprise,2,503.16,Verified transaction
+11117,2026-09-22,2026-09,APAC,Mid-Mkt,4,1094.0,Verified transaction
+11118,2026-09-25,2026-09,APAC,Enterprise,12,1633.58,Verified transaction
+11119,2026-04-17,2026-04,APAC,Enterprise,13,957.13,Verified transaction
+11120,2026-07-08,2026-07,APAC,SMB,5,860.35,Verified transaction
+11121,2026-10-17,2026-10,APAC,Mid-Mkt,4,1149.97,Verified transaction
+11122,2026-08-01,2026-08,APAC,SMB,6,1133.94,Verified transaction
+11123,2026-08-18,2026-08,APAC,Enterprise,5,1365.43,Verified transaction
+11124,2026-10-07,2026-10,APAC,Enterprise,2,721.04,Verified transaction
+11125,2026-09-06,2026-09,APAC,SMB,6,1244.11,Verified transaction
+11126,2026-09-21,2026-09,APAC,Enterprise,5,1207.05,Verified transaction
+11127,2026-10-19,2026-10,APAC,Mid-Mkt,10,1014.42,Verified transaction
+11128,2026-10-15,2026-10,APAC,Enterprise,10,1140.86,Verified transaction
+11129,2026-08-27,2026-08,APAC,Enterprise,12,1322.49,Verified transaction
+11130,2026-08-18,2026-08,APAC,Enterprise,7,1281.17,Verified transaction
+11131,2026-07-01,2026-07,APAC,Enterprise,6,751.24,Verified transaction
+11132,2026-10-06,2026-10,APAC,Enterprise,3,1267.46,Verified transaction
+11133,2026-09-02,2026-09,APAC,Enterprise,12,1034.79,Verified transaction
+11134,2026-05-02,2026-05,APAC,SMB,14,1070.96,Verified transaction
+11135,2026-10-13,2026-10,APAC,Enterprise,9,1071.05,Verified transaction
+11136,2026-08-16,2026-08,APAC,Mid-Mkt,11,1012.29,Verified transaction
+11137,2026-04-05,2026-04,APAC,Mid-Mkt,7,1365.16,Verified transaction
+11138,2026-08-21,2026-08,APAC,Mid-Mkt,7,1029.78,Verified transaction
+11139,2026-08-13,2026-08,APAC,Enterprise,4,757.41,Verified transaction
+11140,2026-10-24,2026-10,APAC,Mid-Mkt,13,948.32,Verified transaction
+11141,2026-06-27,2026-06,APAC,Mid-Mkt,14,1098.79,Verified transaction
+11142,2026-10-26,2026-10,APAC,Mid-Mkt,13,1375.02,Verified transaction
+11143,2026-08-27,2026-08,APAC,Mid-Mkt,10,1210.38,Verified transaction
+11144,2026-04-07,2026-04,APAC,SMB,10,828.15,Verified transaction
+11145,2026-10-15,2026-10,APAC,Mid-Mkt,5,1705.28,Verified transaction
+11146,2026-08-27,2026-08,APAC,Enterprise,6,1121.42,Verified transaction
+11147,2026-07-05,2026-07,APAC,Mid-Mkt,7,1387.16,Verified transaction
+11148,2026-08-02,2026-08,APAC,Enterprise,5,1011.9,Verified transaction
+11149,2026-10-15,2026-10,APAC,SMB,10,1192.04,Verified transaction
+11150,2026-07-16,2026-07,APAC,Enterprise,3,1272.54,Verified transaction
+11151,2026-06-09,2026-06,APAC,Enterprise,13,1372.12,Verified transaction
+11152,2026-05-22,2026-05,APAC,Mid-Mkt,13,1329.83,Verified transaction
+11153,2026-07-26,2026-07,APAC,Mid-Mkt,3,1281.14,Verified transaction
+11154,2026-10-07,2026-10,APAC,Enterprise,4,968.95,Verified transaction
+11155,2026-08-03,2026-08,APAC,Enterprise,8,901.46,Verified transaction
+11156,2026-06-20,2026-06,APAC,SMB,11,1139.26,Verified transaction
+11157,2026-05-01,2026-05,APAC,Enterprise,6,1297.16,Verified transaction
+11158,2026-07-26,2026-07,APAC,SMB,11,993.23,Verified transaction
+11159,2026-10-27,2026-10,APAC,Enterprise,1,1331.88,Verified transaction
+11160,2026-07-21,2026-07,APAC,Mid-Mkt,7,1433.76,Verified transaction
+11161,2026-10-06,2026-10,APAC,SMB,14,810.85,Verified transaction
+11162,2026-08-02,2026-08,APAC,Enterprise,11,831.73,Verified transaction
+11163,2026-05-04,2026-05,APAC,Enterprise,11,1014.89,Verified transaction
+11164,2026-10-15,2026-10,APAC,Enterprise,2,1132.68,Verified transaction
+11165,2026-08-27,2026-08,APAC,Mid-Mkt,1,913.86,Verified transaction
+11166,2026-09-03,2026-09,APAC,Enterprise,3,1407.36,Verified transaction
+11167,2026-10-07,2026-10,APAC,Mid-Mkt,1,1163.31,Verified transaction
+11168,2026-04-25,2026-04,APAC,Enterprise,11,1062.17,Verified transaction
+11169,2026-05-06,2026-05,APAC,Enterprise,4,674.23,Verified transaction
+11170,2026-09-03,2026-09,APAC,Enterprise,3,705.8,Verified transaction
+11171,2026-07-02,2026-07,APAC,Enterprise,2,1125.69,Verified transaction
+11172,2026-06-12,2026-06,APAC,Mid-Mkt,13,491.03,Verified transaction
+11173,2026-04-10,2026-04,APAC,SMB,5,1318.07,Verified transaction
+11174,2026-04-09,2026-04,APAC,Mid-Mkt,2,1010.21,Verified transaction
+11175,2026-10-02,2026-10,APAC,Enterprise,12,1904.57,Verified transaction
+11176,2026-05-06,2026-05,APAC,SMB,13,1658.66,Verified transaction
+11177,2026-08-10,2026-08,APAC,Mid-Mkt,2,1004.09,Verified transaction
+11178,2026-09-12,2026-09,APAC,SMB,4,1023.84,Verified transaction
+11179,2026-08-22,2026-08,APAC,Enterprise,5,1313.59,Verified transaction
+11180,2026-04-17,2026-04,APAC,Enterprise,6,1499.65,Verified transaction
+11181,2026-10-16,2026-10,APAC,Enterprise,1,621.08,Verified transaction
+11182,2026-04-03,2026-04,APAC,Mid-Mkt,10,582.07,Verified transaction
+11183,2026-10-05,2026-10,APAC,Enterprise,14,888.23,Verified transaction
+11184,2026-10-26,2026-10,APAC,Enterprise,13,1205.03,Verified transaction
+11185,2026-08-21,2026-08,APAC,Enterprise,13,1182.45,Verified transaction
+11186,2026-08-26,2026-08,APAC,Mid-Mkt,6,1333.09,Verified transaction
+11187,2026-08-12,2026-08,APAC,Mid-Mkt,10,736.34,Verified transaction
+11188,2026-07-08,2026-07,APAC,Enterprise,5,442.77,Verified transaction
+11189,2026-10-15,2026-10,APAC,Enterprise,11,1277.41,Verified transaction
+11190,2026-10-16,2026-10,APAC,Mid-Mkt,1,834.02,Verified transaction
+11191,2026-07-16,2026-07,APAC,SMB,5,521.04,Verified transaction
+11192,2026-09-03,2026-09,APAC,Mid-Mkt,4,1089.94,Verified transaction
+11193,2026-10-15,2026-10,APAC,SMB,13,1260.36,Verified transaction
+11194,2026-10-24,2026-10,APAC,Mid-Mkt,7,1019.7,Verified transaction
+11195,2026-08-11,2026-08,APAC,Mid-Mkt,5,931.41,Verified transaction
+11196,2026-08-02,2026-08,APAC,Enterprise,6,1009.89,Verified transaction
+11197,2026-07-27,2026-07,APAC,Mid-Mkt,6,954.35,Verified transaction
+11198,2026-10-26,2026-10,APAC,Mid-Mkt,10,697.33,Verified transaction
+11199,2026-05-27,2026-05,APAC,Mid-Mkt,6,863.87,Verified transaction
+11200,2026-09-14,2026-09,APAC,Enterprise,9,1188.87,Verified transaction
+11201,2026-07-11,2026-07,APAC,Enterprise,8,1136.38,Verified transaction
+11202,2026-07-08,2026-07,APAC,Enterprise,1,1095.99,Verified transaction
+11203,2026-08-21,2026-08,APAC,Enterprise,7,790.12,Verified transaction
+11204,2026-10-06,2026-10,APAC,Enterprise,5,1004.07,Verified transaction
+11205,2026-04-08,2026-04,APAC,Mid-Mkt,3,479.34,Verified transaction
+11206,2026-09-22,2026-09,APAC,Enterprise,5,1098.73,Verified transaction
+11207,2026-05-24,2026-05,APAC,Enterprise,4,1427.52,Verified transaction
+11208,2026-05-08,2026-05,APAC,Enterprise,10,664.18,Verified transaction
+11209,2026-08-14,2026-08,APAC,Mid-Mkt,2,897.73,Verified transaction
+11210,2026-08-25,2026-08,APAC,Enterprise,13,1138.34,Verified transaction
+11211,2026-06-16,2026-06,APAC,Enterprise,9,1381.23,Verified transaction
+11212,2026-07-15,2026-07,APAC,Mid-Mkt,14,933.94,Verified transaction
+11213,2026-05-26,2026-05,APAC,Enterprise,10,869.77,Verified transaction
+11214,2026-07-22,2026-07,APAC,SMB,4,534.07,Verified transaction
+11215,2026-10-20,2026-10,APAC,SMB,13,1079.0,Verified transaction
+11216,2026-10-22,2026-10,APAC,Enterprise,5,1588.76,Verified transaction
+11217,2026-07-22,2026-07,APAC,Enterprise,7,1124.73,Verified transaction
+11218,2026-09-23,2026-09,APAC,Mid-Mkt,9,1045.94,Verified transaction
+11219,2026-10-08,2026-10,APAC,Enterprise,13,1136.49,Verified transaction
+11220,2026-04-16,2026-04,APAC,Enterprise,6,1048.88,Verified transaction
+11221,2026-10-16,2026-10,APAC,Enterprise,6,838.02,Verified transaction
+11222,2026-10-14,2026-10,APAC,SMB,5,1268.28,Verified transaction
+11223,2026-05-01,2026-05,APAC,Enterprise,9,1111.16,Verified transaction
+11224,2026-05-09,2026-05,APAC,Mid-Mkt,9,1056.43,Verified transaction
+11225,2026-10-27,2026-10,APAC,Mid-Mkt,8,795.33,Verified transaction
+11226,2026-08-13,2026-08,APAC,Enterprise,10,1394.55,Verified transaction
+11227,2026-04-19,2026-04,APAC,Enterprise,1,1226.58,Verified transaction
+11228,2026-06-11,2026-06,APAC,SMB,12,906.41,Verified transaction
+11229,2026-08-08,2026-08,APAC,Enterprise,7,1315.23,Verified transaction
+11230,2026-09-05,2026-09,APAC,Mid-Mkt,10,920.96,Verified transaction
+11231,2026-09-07,2026-09,APAC,Enterprise,10,846.17,Verified transaction
+11232,2026-10-04,2026-10,APAC,Enterprise,9,852.03,Verified transaction
+11233,2026-07-27,2026-07,APAC,Enterprise,10,586.1,Verified transaction
+11234,2026-08-14,2026-08,APAC,Enterprise,2,1175.79,Verified transaction
+11235,2026-08-25,2026-08,APAC,Enterprise,9,570.3,Verified transaction
+11236,2026-08-21,2026-08,APAC,Mid-Mkt,11,728.78,Verified transaction
+11237,2026-05-01,2026-05,APAC,Enterprise,7,506.02,Verified transaction
+11238,2026-10-10,2026-10,APAC,Enterprise,10,1029.17,Verified transaction
+11239,2026-10-20,2026-10,APAC,Enterprise,9,1012.27,Verified transaction
+11240,2026-08-22,2026-08,APAC,Mid-Mkt,13,965.89,Verified transaction
+11241,2026-09-03,2026-09,APAC,Enterprise,6,777.65,Verified transaction
+11242,2026-06-26,2026-06,APAC,Mid-Mkt,6,743.56,Verified transaction
+11243,2026-08-21,2026-08,APAC,Enterprise,2,1173.9,Verified transaction
+11244,2026-09-26,2026-09,APAC,Enterprise,10,907.03,Verified transaction
+11245,2026-08-18,2026-08,APAC,Enterprise,7,1134.98,Verified transaction
+11246,2026-10-02,2026-10,APAC,Mid-Mkt,12,819.02,Verified transaction
+11247,2026-09-22,2026-09,APAC,Enterprise,5,1099.41,Verified transaction
+11248,2026-07-20,2026-07,APAC,Enterprise,7,1394.49,Verified transaction
+11249,2026-10-24,2026-10,APAC,Enterprise,4,1205.93,Verified transaction
+11250,2026-05-01,2026-05,APAC,SMB,1,943.35,Verified transaction
+11251,2026-07-17,2026-07,APAC,Enterprise,11,1119.43,Verified transaction
+11252,2026-07-01,2026-07,APAC,Enterprise,5,988.52,Verified transaction
+11253,2026-08-20,2026-08,APAC,Enterprise,13,1053.87,Verified transaction
+11254,2026-10-09,2026-10,APAC,Enterprise,3,966.18,Verified transaction
+11255,2026-08-14,2026-08,APAC,Mid-Mkt,7,1008.59,Verified transaction
+11256,2026-10-11,2026-10,APAC,Mid-Mkt,8,1107.57,Verified transaction
+11257,2026-09-22,2026-09,APAC,Enterprise,12,790.59,Verified transaction
+11258,2026-07-13,2026-07,APAC,Enterprise,10,784.67,Verified transaction
+11259,2026-10-13,2026-10,APAC,Enterprise,1,686.68,Verified transaction
+11260,2026-06-24,2026-06,APAC,Enterprise,10,631.01,Verified transaction
+11261,2026-06-03,2026-06,APAC,Enterprise,8,731.71,Verified transaction
+11262,2026-08-04,2026-08,APAC,Mid-Mkt,8,1093.73,Verified transaction
+11263,2026-06-16,2026-06,APAC,SMB,11,817.04,Verified transaction
+11264,2026-04-17,2026-04,APAC,SMB,3,1186.85,Verified transaction
+11265,2026-09-22,2026-09,APAC,SMB,9,1060.93,Verified transaction
+11266,2026-08-02,2026-08,APAC,Mid-Mkt,11,534.18,Verified transaction
+11267,2026-08-01,2026-08,APAC,Mid-Mkt,10,1224.02,Verified transaction
+11268,2026-10-19,2026-10,APAC,Enterprise,4,1265.0,Verified transaction
+11269,2026-09-11,2026-09,APAC,Mid-Mkt,5,790.46,Verified transaction
+11270,2026-10-03,2026-10,APAC,Enterprise,13,1162.29,Verified transaction
+11271,2026-05-10,2026-05,APAC,Enterprise,11,826.58,Verified transaction
+11272,2026-09-18,2026-09,APAC,Mid-Mkt,2,1077.48,Verified transaction
+11273,2026-10-07,2026-10,APAC,Enterprise,9,719.3,Verified transaction
+11274,2026-09-10,2026-09,APAC,Enterprise,2,580.3,Verified transaction
+11275,2026-09-23,2026-09,APAC,SMB,7,951.14,Verified transaction
+11276,2026-07-27,2026-07,APAC,Enterprise,7,1019.26,Verified transaction
+11277,2026-05-03,2026-05,APAC,Enterprise,12,947.23,Verified transaction
+11278,2026-08-07,2026-08,APAC,SMB,1,740.46,Verified transaction
+11279,2026-07-26,2026-07,APAC,Mid-Mkt,1,946.64,Verified transaction
+11280,2026-10-05,2026-10,APAC,Enterprise,2,1122.61,Verified transaction
+11281,2026-06-09,2026-06,APAC,Enterprise,7,1039.99,Verified transaction
+11282,2026-10-04,2026-10,APAC,Enterprise,4,1099.79,Verified transaction
+11283,2026-10-18,2026-10,APAC,SMB,5,875.59,Verified transaction
+11284,2026-06-04,2026-06,APAC,Mid-Mkt,12,1359.9,Verified transaction
+11285,2026-07-13,2026-07,APAC,Enterprise,1,742.52,Verified transaction
+11286,2026-10-24,2026-10,APAC,Enterprise,3,1180.0,Verified transaction
+11287,2026-10-16,2026-10,APAC,Enterprise,14,1362.58,Verified transaction
+11288,2026-08-22,2026-08,APAC,SMB,4,1178.25,Verified transaction
+11289,2026-05-12,2026-05,LATAM,SMB,3,1370.51,Verified transaction
+11290,2026-08-21,2026-08,LATAM,Mid-Mkt,7,932.45,Verified transaction
+11291,2026-10-14,2026-10,LATAM,Enterprise,8,730.56,Verified transaction
+11292,2026-10-11,2026-10,LATAM,Mid-Mkt,7,1161.57,Verified transaction
+11293,2026-05-25,2026-05,LATAM,Mid-Mkt,5,1367.45,Verified transaction
+11294,2026-05-10,2026-05,LATAM,Enterprise,11,700.47,Verified transaction
+11295,2026-06-15,2026-06,LATAM,Enterprise,3,1527.6,Verified transaction
+11296,2026-10-16,2026-10,LATAM,Enterprise,6,1129.22,Verified transaction
+11297,2026-05-21,2026-05,LATAM,Enterprise,12,1287.46,Verified transaction
+11298,2026-09-20,2026-09,LATAM,SMB,12,1398.25,Verified transaction
+11299,2026-05-18,2026-05,LATAM,Enterprise,7,1271.79,Verified transaction
+11300,2026-09-13,2026-09,LATAM,SMB,5,994.77,Verified transaction
+11301,2026-07-04,2026-07,LATAM,Enterprise,12,1334.47,Verified transaction
+11302,2026-10-14,2026-10,LATAM,Mid-Mkt,8,1088.15,Verified transaction
+11303,2026-06-09,2026-06,LATAM,Enterprise,9,1301.94,Verified transaction
+11304,2026-09-19,2026-09,LATAM,Enterprise,3,1329.91,Verified transaction
+11305,2026-06-05,2026-06,LATAM,Enterprise,5,744.03,Verified transaction
+11306,2026-09-26,2026-09,LATAM,Enterprise,2,1226.19,Verified transaction
+11307,2026-10-01,2026-10,LATAM,Mid-Mkt,8,976.52,Verified transaction
+11308,2026-05-19,2026-05,LATAM,Enterprise,1,1058.38,Verified transaction
+11309,2026-10-17,2026-10,LATAM,Mid-Mkt,11,1055.54,Verified transaction
+11310,2026-09-02,2026-09,LATAM,Enterprise,6,1045.28,Verified transaction
+11311,2026-05-22,2026-05,LATAM,Enterprise,14,1412.69,Verified transaction
+11312,2026-08-03,2026-08,LATAM,Enterprise,12,673.55,Verified transaction
+11313,2026-05-04,2026-05,LATAM,SMB,12,582.53,Verified transaction
+11314,2026-09-13,2026-09,LATAM,Mid-Mkt,2,528.58,Verified transaction
+11315,2026-09-02,2026-09,LATAM,Enterprise,7,1296.48,Verified transaction
+11316,2026-05-17,2026-05,LATAM,Enterprise,7,825.22,Verified transaction
+11317,2026-08-14,2026-08,LATAM,Enterprise,12,1056.84,Verified transaction
+11318,2026-10-17,2026-10,LATAM,SMB,14,993.7,Verified transaction
+11319,2026-10-06,2026-10,LATAM,Mid-Mkt,3,796.34,Verified transaction
+11320,2026-08-24,2026-08,LATAM,Enterprise,6,1240.81,Verified transaction
+11321,2026-10-27,2026-10,LATAM,Mid-Mkt,2,990.44,Verified transaction
+11322,2026-08-24,2026-08,LATAM,Enterprise,5,962.23,Verified transaction
+11323,2026-07-24,2026-07,LATAM,SMB,8,1082.59,Verified transaction
+11324,2026-10-06,2026-10,LATAM,Enterprise,2,1207.38,Verified transaction
+11325,2026-08-08,2026-08,LATAM,Mid-Mkt,11,777.77,Verified transaction
+11326,2026-08-22,2026-08,LATAM,Enterprise,6,1246.29,Verified transaction
+11327,2026-08-24,2026-08,LATAM,Mid-Mkt,1,1393.85,Verified transaction
+11328,2026-10-18,2026-10,LATAM,Mid-Mkt,12,658.29,Verified transaction
+11329,2026-10-12,2026-10,LATAM,Mid-Mkt,9,1094.21,Verified transaction
+11330,2026-08-11,2026-08,LATAM,Mid-Mkt,12,945.05,Verified transaction
+11331,2026-07-08,2026-07,LATAM,SMB,12,1201.87,Verified transaction
+11332,2026-08-07,2026-08,LATAM,Enterprise,7,711.86,Verified transaction
+11333,2026-09-21,2026-09,LATAM,Enterprise,2,1439.65,Verified transaction
+11334,2026-06-11,2026-06,LATAM,Enterprise,6,611.8,Verified transaction
+11335,2026-10-10,2026-10,LATAM,SMB,3,960.56,Verified transaction
+11336,2026-08-20,2026-08,LATAM,Enterprise,13,1134.11,Verified transaction
+11337,2026-07-10,2026-07,LATAM,Mid-Mkt,12,847.5,Verified transaction
+11338,2026-05-27,2026-05,LATAM,Mid-Mkt,2,807.33,Verified transaction
+11339,2026-06-14,2026-06,LATAM,Enterprise,2,1079.87,Verified transaction
+11340,2026-10-24,2026-10,LATAM,Enterprise,8,1042.92,Verified transaction
+11341,2026-07-10,2026-07,LATAM,Enterprise,6,1024.55,Verified transaction
+11342,2026-05-13,2026-05,LATAM,Enterprise,5,1242.65,Verified transaction
+11343,2026-08-08,2026-08,LATAM,Enterprise,4,922.15,Verified transaction
+11344,2026-07-27,2026-07,LATAM,Enterprise,4,1104.77,Verified transaction
+11345,2026-04-05,2026-04,LATAM,SMB,1,893.47,Verified transaction
+11346,2026-07-17,2026-07,LATAM,SMB,2,805.81,Verified transaction
+11347,2026-08-08,2026-08,LATAM,Enterprise,7,950.21,Verified transaction
+11348,2026-08-15,2026-08,LATAM,Enterprise,10,895.47,Verified transaction
+11349,2026-07-25,2026-07,LATAM,Enterprise,5,908.25,Verified transaction
+11350,2026-08-02,2026-08,LATAM,Mid-Mkt,7,1321.08,Verified transaction
+11351,2026-10-08,2026-10,LATAM,Mid-Mkt,12,958.05,Verified transaction
+11352,2026-07-07,2026-07,LATAM,Enterprise,14,853.49,Verified transaction
+11353,2026-06-07,2026-06,LATAM,Enterprise,12,1030.22,Verified transaction
+11354,2026-06-14,2026-06,LATAM,Mid-Mkt,5,1049.69,Verified transaction
+11355,2026-08-18,2026-08,LATAM,Mid-Mkt,6,719.48,Verified transaction
+11356,2026-09-04,2026-09,LATAM,Enterprise,10,946.72,Verified transaction
+11357,2026-06-18,2026-06,LATAM,Mid-Mkt,12,936.41,Verified transaction
+11358,2026-09-16,2026-09,LATAM,Enterprise,9,979.01,Verified transaction
+11359,2026-04-07,2026-04,LATAM,Enterprise,6,1208.6,Verified transaction
+11360,2026-08-05,2026-08,LATAM,Mid-Mkt,3,1057.99,Verified transaction
+11361,2026-10-12,2026-10,LATAM,Mid-Mkt,10,1337.09,Verified transaction
+11362,2026-07-26,2026-07,LATAM,Enterprise,4,1020.05,Verified transaction
+11363,2026-09-19,2026-09,LATAM,SMB,12,1477.29,Verified transaction
+11364,2026-06-11,2026-06,LATAM,Enterprise,8,905.19,Verified transaction
+11365,2026-09-03,2026-09,LATAM,Mid-Mkt,7,826.21,Verified transaction
+11366,2026-04-07,2026-04,LATAM,Enterprise,7,1163.01,Verified transaction
+11367,2026-10-07,2026-10,LATAM,SMB,14,1371.91,Verified transaction
+11368,2026-06-02,2026-06,LATAM,SMB,10,670.39,Verified transaction
+11369,2026-10-19,2026-10,LATAM,Enterprise,10,972.65,Verified transaction
+11370,2026-07-09,2026-07,LATAM,SMB,3,866.82,Verified transaction
+11371,2026-09-18,2026-09,LATAM,Mid-Mkt,9,1059.57,Verified transaction
+11372,2026-07-16,2026-07,LATAM,Mid-Mkt,13,1025.6,Verified transaction
+11373,2026-10-10,2026-10,LATAM,Enterprise,9,1367.13,Verified transaction
+11374,2026-05-20,2026-05,LATAM,Mid-Mkt,14,995.31,Verified transaction
+11375,2026-05-12,2026-05,LATAM,SMB,9,1374.65,Verified transaction
+11376,2026-08-19,2026-08,LATAM,Enterprise,7,942.45,Verified transaction
+11377,2026-05-23,2026-05,LATAM,SMB,11,1259.99,Verified transaction
+11378,2026-06-08,2026-06,LATAM,Enterprise,10,1081.52,Verified transaction
+11379,2026-10-04,2026-10,LATAM,Enterprise,3,1465.47,Verified transaction
+11380,2026-10-19,2026-10,LATAM,Enterprise,12,645.28,Verified transaction
+11381,2026-07-21,2026-07,LATAM,Mid-Mkt,11,725.37,Verified transaction
+11382,2026-10-15,2026-10,LATAM,Mid-Mkt,14,1491.49,Verified transaction
+11383,2026-08-01,2026-08,LATAM,Enterprise,10,835.5,Verified transaction
+11384,2026-06-19,2026-06,LATAM,SMB,14,851.73,Verified transaction
+11385,2026-09-22,2026-09,LATAM,Enterprise,3,799.06,Verified transaction
+11386,2026-09-05,2026-09,LATAM,Enterprise,9,1316.76,Verified transaction
+11387,2026-10-18,2026-10,LATAM,Enterprise,11,702.45,Verified transaction
+11388,2026-06-16,2026-06,LATAM,Mid-Mkt,2,1028.78,Verified transaction
+11389,2026-09-12,2026-09,LATAM,SMB,6,955.1,Verified transaction
+11390,2026-04-06,2026-04,LATAM,Mid-Mkt,11,1288.13,Verified transaction
+11391,2026-05-27,2026-05,LATAM,Mid-Mkt,8,878.87,Verified transaction
+11392,2026-04-12,2026-04,LATAM,Enterprise,13,1129.25,Verified transaction
+11393,2026-10-27,2026-10,LATAM,Enterprise,14,723.49,Verified transaction
+11394,2026-10-02,2026-10,LATAM,Enterprise,9,1604.62,Verified transaction
+11395,2026-10-15,2026-10,LATAM,Enterprise,2,961.76,Verified transaction
+11396,2026-08-01,2026-08,LATAM,Enterprise,10,1025.28,Verified transaction
+11397,2026-07-02,2026-07,LATAM,Mid-Mkt,12,1446.25,Verified transaction
+11398,2026-05-23,2026-05,LATAM,Enterprise,8,872.99,Verified transaction
+11399,2026-07-05,2026-07,LATAM,Mid-Mkt,6,1449.48,Verified transaction
+11400,2026-07-01,2026-07,LATAM,Enterprise,6,917.8,Verified transaction
+11401,2026-09-12,2026-09,LATAM,Enterprise,8,1194.83,Verified transaction
+11402,2026-08-13,2026-08,LATAM,Mid-Mkt,3,876.57,Verified transaction
+11403,2026-04-27,2026-04,LATAM,Enterprise,1,676.22,Verified transaction
+11404,2026-04-11,2026-04,LATAM,SMB,4,1129.07,Verified transaction
+11405,2026-05-01,2026-05,LATAM,Mid-Mkt,14,1186.7,Verified transaction
+11406,2026-08-08,2026-08,LATAM,Enterprise,5,686.49,Verified transaction
+11407,2026-10-17,2026-10,LATAM,SMB,14,944.5,Verified transaction
+11408,2026-09-08,2026-09,LATAM,Enterprise,9,1330.14,Verified transaction
+11409,2026-10-10,2026-10,LATAM,Enterprise,2,1176.52,Verified transaction
+11410,2026-08-09,2026-08,LATAM,Mid-Mkt,8,921.96,Verified transaction
+11411,2026-07-23,2026-07,LATAM,Enterprise,3,870.21,Verified transaction
+11412,2026-05-18,2026-05,LATAM,Mid-Mkt,7,1521.32,Verified transaction
+11413,2026-10-15,2026-10,LATAM,Mid-Mkt,5,652.97,Verified transaction
+11414,2026-10-22,2026-10,LATAM,SMB,4,1007.89,Verified transaction
+11415,2026-05-18,2026-05,LATAM,Enterprise,9,648.43,Verified transaction
+11416,2026-08-03,2026-08,LATAM,Enterprise,12,1359.31,Verified transaction
+11417,2026-08-23,2026-08,LATAM,Mid-Mkt,14,1021.21,Verified transaction
+11418,2026-09-24,2026-09,LATAM,Enterprise,2,1068.61,Verified transaction
+11419,2026-10-14,2026-10,LATAM,Enterprise,6,1731.2,Verified transaction
+11420,2026-09-11,2026-09,LATAM,Enterprise,8,871.25,Verified transaction
+11421,INVALID_DATE,2026-10,APAC,SMB,-5,,Missing or unparsed field
+11422,2026-10-15,2026-10,APAC,Enterprise,1,corrupted_str,Missing or unparsed field
+11423,2026-10-15,2026-10,EMEA,Mid-Mkt,-5,,Missing or unparsed field
+11424,INVALID_DATE,2026-10,LATAM,Mid-Mkt,1,corrupted_str,Missing or unparsed field
+11425,2026-10-15,2026-10,North America,SMB,-5,,Missing or unparsed field
+11426,2026-10-15,2026-10,LATAM,Mid-Mkt,1,corrupted_str,Missing or unparsed field
+11427,INVALID_DATE,2026-10,LATAM,SMB,-5,,Missing or unparsed field
+11428,2026-10-15,2026-10,LATAM,SMB,1,corrupted_str,Missing or unparsed field
+11429,2026-10-15,2026-10,North America,Enterprise,-5,,Missing or unparsed field
+11430,INVALID_DATE,2026-10,APAC,Mid-Mkt,1,corrupted_str,Missing or unparsed field
+11431,2026-10-15,2026-10,LATAM,Mid-Mkt,-5,,Missing or unparsed field
+11432,2026-10-15,2026-10,LATAM,Enterprise,1,corrupted_str,Missing or unparsed field
+11433,INVALID_DATE,2026-10,North America,Enterprise,-5,,Missing or unparsed field
+11434,2026-10-15,2026-10,LATAM,Enterprise,1,corrupted_str,Missing or unparsed field
+11435,2026-10-15,2026-10,North America,Enterprise,-5,,Missing or unparsed field
+11436,INVALID_DATE,2026-10,North America,Mid-Mkt,1,corrupted_str,Missing or unparsed field
+11437,2026-10-15,2026-10,North America,Enterprise,-5,,Missing or unparsed field
+11438,2026-10-15,2026-10,EMEA,Mid-Mkt,1,corrupted_str,Missing or unparsed field
