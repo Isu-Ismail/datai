@@ -1,16 +1,35 @@
 import React, { useRef, useState } from 'react';
 import { Sparkles, FileJson, Database, HelpCircle } from 'lucide-react';
 import { Subheader } from '../components/Subheader';
+import { FilterBar } from '../components/FilterBar';
 import { KpiCards } from '../components/KpiCards';
 import { InsightCard } from '../components/InsightCard';
 import { RevenueByRegionCard, SegmentMixCard, MonthlyTrendCard } from '../components/Charts';
+import {
+  DataTableCard,
+  QualityScorecard,
+  RecommendationsCard,
+  ProgressBreakdownCard,
+  StackedBarCard,
+  TreemapCard,
+} from '../components/RichCards';
 import { importDashboardConfig } from '../services/api';
 import { useModal } from '../context/ModalContext';
-import type { SummaryResponse, ChartsResponse } from '../services/api';
+import type {
+  SummaryResponse,
+  ChartsResponse,
+  ActiveFilters,
+  DashboardFilterDef,
+} from '../services/api';
 
 interface DashboardViewProps {
   summary: SummaryResponse | null;
   charts: ChartsResponse | null;
+  availableFilters?: DashboardFilterDef[];
+  activeFilters?: ActiveFilters;
+  isFiltering?: boolean;
+  onChangeFilter?: (column: string, value: string) => void;
+  onClearFilters?: () => void;
   onRerun?: () => void;
   onAddWidget?: () => void;
   onGenerateAi?: () => void;
@@ -19,10 +38,20 @@ interface DashboardViewProps {
 export const DashboardView: React.FC<DashboardViewProps> = ({
   summary,
   charts,
+  availableFilters = [],
+  activeFilters = {},
+  isFiltering = false,
+  onChangeFilter,
+  onClearFilters,
   onRerun,
   onAddWidget,
   onGenerateAi,
 }) => {
+  const toggleCrossFilter = (col: string | undefined, value: string) => {
+    if (!col || !onChangeFilter) return;
+    const nextVal = activeFilters[col] === value ? '' : value;
+    onChangeFilter(col, nextVal);
+  };
   const { showAlert } = useModal();
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
   const [importingJson, setImportingJson] = useState(false);
@@ -200,6 +229,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       ) : (
         <>
+          {/* Global Slicer & Cross-Filter Bar */}
+          {onChangeFilter && onClearFilters && (
+            <FilterBar
+              filters={availableFilters}
+              activeFilters={activeFilters}
+              onChangeFilter={onChangeFilter}
+              onClearAll={onClearFilters}
+              isFiltering={isFiltering}
+            />
+          )}
+
           {/* Executive Narrative Insight Card */}
           {summary?.insights && (
             <InsightCard
@@ -223,6 +263,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     subtitle={chartTitles['revenue_by_region'] ? "custom · bar_chart" : "comp_1 · bar_chart"}
                     badge={summary?.title ? "Active" : "Q3 2026"}
                     data={charts?.revenue_by_region}
+                    activeFilterValue={
+                      charts?.filter_columns?.['revenue_by_region']
+                        ? activeFilters[charts.filter_columns['revenue_by_region']]
+                        : undefined
+                    }
+                    onSelectFilter={
+                      charts?.filter_columns?.['revenue_by_region']
+                        ? (v) => toggleCrossFilter(charts.filter_columns!['revenue_by_region'], v)
+                        : undefined
+                    }
                   />
                 </div>
               )}
@@ -232,6 +282,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     title={chartTitles['segment_mix'] || "Segment Mix"}
                     subtitle={chartTitles['segment_mix'] ? "custom · pie_chart" : "comp_2 · pie_chart"}
                     data={charts?.segment_mix}
+                    activeFilterValue={
+                      charts?.filter_columns?.['segment_mix']
+                        ? activeFilters[charts.filter_columns['segment_mix']]
+                        : undefined
+                    }
+                    onSelectFilter={
+                      charts?.filter_columns?.['segment_mix']
+                        ? (v) => toggleCrossFilter(charts.filter_columns!['segment_mix'], v)
+                        : undefined
+                    }
                   />
                 </div>
               )}
@@ -252,24 +312,85 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Pinned Extra AI Charts Grid */}
           {hasExtraCharts && (
             <div className="grid grid-cols-12 gap-3.5 mt-1">
-              {charts!.extra_charts!.map((ec) => (
-                <div key={ec.id} className="col-span-12 lg:col-span-6">
-                  {ec.type === 'donut' ? (
-                    <SegmentMixCard
-                      title={ec.title}
-                      subtitle="pinned · pie_chart"
-                      data={ec.data}
-                    />
-                  ) : (
-                    <RevenueByRegionCard
-                      title={ec.title}
-                      subtitle="pinned · bar_chart"
-                      badge="AI Pinned"
-                      data={ec.data}
-                    />
-                  )}
-                </div>
-              ))}
+              {charts!.extra_charts!.map((ec) => {
+                const isFullWidth =
+                  ec.col_span === 12 ||
+                  ['table', 'quality_card', 'recommendations'].includes(ec.type);
+                const colSpanClass = isFullWidth
+                  ? 'col-span-12'
+                  : 'col-span-12 lg:col-span-6';
+
+                return (
+                  <div key={ec.id} className={colSpanClass}>
+                    {ec.type === 'table' ? (
+                      <DataTableCard
+                        title={ec.title}
+                        subtitle="interactive · data_table"
+                        data={ec.data}
+                        columns={ec.columns}
+                        highlightNulls={ec.highlight_nulls}
+                      />
+                    ) : ec.type === 'quality_card' ? (
+                      <QualityScorecard
+                        title={ec.title}
+                        subtitle="completeness · audit_scorecard"
+                        items={ec.items}
+                        data={ec.data}
+                      />
+                    ) : ec.type === 'recommendations' ? (
+                      <RecommendationsCard
+                        title={ec.title}
+                        subtitle="next_steps · action_plan"
+                        items={ec.items}
+                        data={ec.data}
+                      />
+                    ) : ec.type === 'progress' ? (
+                      <ProgressBreakdownCard
+                        title={ec.title}
+                        subtitle="coverage · progress_breakdown"
+                        data={ec.data}
+                        activeFilterValue={ec.filter_column ? activeFilters[ec.filter_column] : undefined}
+                        onSelectFilter={
+                          ec.filter_column ? (v) => toggleCrossFilter(ec.filter_column, v) : undefined
+                        }
+                      />
+                    ) : ec.type === 'stacked_bar' ? (
+                      <StackedBarCard
+                        title={ec.title}
+                        subtitle="multi_series · stacked_bar"
+                        data={ec.data}
+                      />
+                    ) : ec.type === 'treemap' ? (
+                      <TreemapCard
+                        title={ec.title}
+                        subtitle="hierarchy · treemap"
+                        data={ec.data}
+                      />
+                    ) : ec.type === 'donut' ? (
+                      <SegmentMixCard
+                        title={ec.title}
+                        subtitle="pinned · pie_chart"
+                        data={ec.data}
+                        activeFilterValue={ec.filter_column ? activeFilters[ec.filter_column] : undefined}
+                        onSelectFilter={
+                          ec.filter_column ? (v) => toggleCrossFilter(ec.filter_column, v) : undefined
+                        }
+                      />
+                    ) : (
+                      <RevenueByRegionCard
+                        title={ec.title}
+                        subtitle={ec.type === 'horizontal_bar' ? 'pinned · horizontal_bar' : 'pinned · bar_chart'}
+                        badge="AI Pinned"
+                        data={ec.data}
+                        activeFilterValue={ec.filter_column ? activeFilters[ec.filter_column] : undefined}
+                        onSelectFilter={
+                          ec.filter_column ? (v) => toggleCrossFilter(ec.filter_column, v) : undefined
+                        }
+                      />
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </>

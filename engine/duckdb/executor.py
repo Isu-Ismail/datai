@@ -49,11 +49,14 @@ def execute_query(
     sql_query: str,
     enforce_audit_filter: bool = True,
     source_table: str = "data",
+    filters: Optional[Dict[str, str]] = None,
 ) -> pd.DataFrame:
     """
     Executes an analytical SQL query against the active DuckDB in-memory session.
     If `enforce_audit_filter` is True, rewrites references of `source_table` to
     `clean_<source_table>` unless already explicitly filtered.
+    If `filters` is provided, wraps `clean_<source_table>` in a parameterized CTE
+    so all downstream aggregations and metrics are sliced safely.
     """
     query_str = sql_query.strip()
 
@@ -63,9 +66,10 @@ def execute_query(
         if token in query_str.lower():
             raise QueryExecutionError(f"Prohibited destructive keyword detected in analytical query: '{token}'")
 
+    clean_view_name = f"clean_{source_table}"
+
     # Enforce audit filter by rewriting table references to the clean view if present
     if enforce_audit_filter and AUDIT_COLUMN not in query_str:
-        clean_view_name = f"clean_{source_table}"
         if duckdb_session.has_table(clean_view_name):
             # Substitute word boundaries of source_table with clean view
             query_str = re.sub(
@@ -75,9 +79,48 @@ def execute_query(
                 flags=re.IGNORECASE,
             )
 
+    params = []
+    if filters and duckdb_session.has_table(clean_view_name):
+        schema = duckdb_session.get_schema(clean_view_name)
+        valid_filters = [
+            (col, str(val))
+            for col, val in filters.items()
+            if col in schema and col != AUDIT_COLUMN and val is not None and str(val).strip() != ""
+        ]
+        if valid_filters:
+            rewritten = re.sub(
+                rf"\b({re.escape(clean_view_name)}|df)\b",
+                "__filtered_clean_data",
+                query_str,
+                flags=re.IGNORECASE,
+            )
+            if "__filtered_clean_data" in rewritten:
+                where_parts = []
+                for col, val in valid_filters:
+                    safe_col = '"' + col.replace('"', '""') + '"'
+                    where_parts.append(f"CAST({safe_col} AS VARCHAR) = ?")
+                    params.append(val)
+                where_sql = " AND ".join(where_parts)
+                cte_def = f"__filtered_clean_data AS (SELECT * FROM {clean_view_name} WHERE {where_sql})"
+
+                stripped = rewritten.lstrip()
+                if stripped.upper().startswith("WITH "):
+                    query_str = re.sub(
+                        r"^\s*WITH\s+",
+                        f"WITH {cte_def}, ",
+                        rewritten,
+                        count=1,
+                        flags=re.IGNORECASE,
+                    )
+                else:
+                    query_str = f"WITH {cte_def} {rewritten}"
+
     cur = duckdb_session.conn.cursor()
     try:
-        result_df = cur.execute(query_str).df()
+        if params:
+            result_df = cur.execute(query_str, params).df()
+        else:
+            result_df = cur.execute(query_str).df()
         return result_df
     except Exception as exc:
         raise QueryExecutionError(
@@ -88,12 +131,16 @@ def execute_query(
 
 
 @registry.register(name="query_metric", description="Executes query and extracts single scalar KPI value")
-def query_metric(sql_query: str, default: Any = 0) -> Any:
+def query_metric(
+    sql_query: str,
+    default: Any = 0,
+    filters: Optional[Dict[str, str]] = None,
+) -> Any:
     """
     Executes a query and extracts the scalar value from the first row and column.
     Safely returns `default` if the query returns no rows.
     """
-    df = execute_query(sql_query)
+    df = execute_query(sql_query, filters=filters)
     if df.empty or df.shape[1] == 0:
         return default
 
@@ -129,6 +176,6 @@ def query_metric_delta(
 
 
 @registry.register(name="query_chart_data", description="Executes query and returns formatted DataFrame for charts")
-def query_chart_data(sql_query: str) -> pd.DataFrame:
-    """Convenience alias for executing queries destined for Plotly/Streamlit charts."""
-    return execute_query(sql_query)
+def query_chart_data(sql_query: str, filters: Optional[Dict[str, str]] = None) -> pd.DataFrame:
+    """Convenience alias for executing queries destined for charts."""
+    return execute_query(sql_query, filters=filters)

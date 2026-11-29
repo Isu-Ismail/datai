@@ -7,7 +7,6 @@ import {
   Table,
   AlertTriangle,
   Eye,
-  Link2,
   CheckCircle2,
   Save,
   RefreshCw,
@@ -16,10 +15,17 @@ import {
   X,
   Download,
   FileJson,
+  History,
+  Shield,
 } from 'lucide-react';
+import { AirlockPanel } from '../components/AirlockPanel';
+import { JoinLinksPanel } from '../components/JoinLinksPanel';
 import {
   listLoadedTables,
-  uploadSpreadsheet,
+  inspectSpreadsheet,
+  getStagedSheet,
+  confirmStagedUpload,
+  cancelStagedUpload,
   setPrimaryTable,
   deleteTable,
   renameTable,
@@ -28,8 +34,9 @@ import {
   getTableQuarantine,
   repairTableQuarantine,
   getTablePreview,
+  getTableHistory,
+  checkoutTableVersion,
   exportFullSchemaJson,
-  getTableExportUrl,
 } from '../services/api';
 import type {
   TableSummary,
@@ -37,14 +44,18 @@ import type {
   TableSchemaDetail,
   TableQuarantineResponse,
   TablePreviewResponse,
+  TableHistoryResponse,
+  SheetInspectionResponse,
 } from '../services/api';
+import { SmartImportModal } from '../components/SmartImportModal';
+import { ExportModal } from '../components/ExportModal';
 import { useModal } from '../context/ModalContext';
 
 interface DataViewProps {
   onRefreshData?: () => void;
 }
 
-type InspectorTab = 'schema' | 'quarantine' | 'preview';
+type InspectorTab = 'schema' | 'quarantine' | 'preview' | 'edits' | 'airlock';
 
 export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
   const { showAlert, showConfirm } = useModal();
@@ -63,6 +74,9 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
   const [schemaDetail, setSchemaDetail] = useState<TableSchemaDetail | null>(null);
   const [quarantineData, setQuarantineData] = useState<TableQuarantineResponse | null>(null);
   const [previewData, setPreviewData] = useState<TablePreviewResponse | null>(null);
+  const [historyData, setHistoryData] = useState<TableHistoryResponse | null>(null);
+  const [checkingOut, setCheckingOut] = useState<string | null>(null);
+  const [showExportModal, setShowExportModal] = useState(false);
   const [loadingInspector, setLoadingInspector] = useState(false);
 
   // Validation & inline repair edits
@@ -74,6 +88,10 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
   // Inline table rename state
   const [renamingTable, setRenamingTable] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
+
+  // Smart Import Dual-Preview state
+  const [pendingInspection, setPendingInspection] = useState<SheetInspectionResponse | null>(null);
+  const [confirmingImport, setConfirmingImport] = useState(false);
 
   const fetchTables = useCallback(async (preferTable?: string) => {
     setLoadingTables(true);
@@ -122,6 +140,9 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
       } else if (tab === 'preview') {
         const p = await getTablePreview(tableName);
         setPreviewData(p);
+      } else if (tab === 'edits') {
+        const h = await getTableHistory(tableName);
+        setHistoryData(h);
       }
     } catch (err: unknown) {
       showAlert({
@@ -150,9 +171,20 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
 
     setUploading(true);
     try {
-      const res = await uploadSpreadsheet(file, 0, 'append') as unknown as { table_name?: string };
-      await fetchTables(res.table_name);
-      onRefreshData?.();
+      const mode = tables.length === 0 ? 'replace' : 'append';
+      const inspection = await inspectSpreadsheet(file, mode);
+
+      if (inspection.is_messy_or_matrix || inspection.sheets.length > 1) {
+        setPendingInspection(inspection);
+      } else {
+        const res = (await confirmStagedUpload({
+          staging_id: inspection.staging_id,
+          strategy: 'raw',
+          mode,
+        })) as unknown as { table_name?: string };
+        await fetchTables(res.table_name);
+        onRefreshData?.();
+      }
     } catch (err: unknown) {
       showAlert({
         title: 'Upload Failed',
@@ -162,6 +194,44 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleSwitchStagedSheet = async (sheetName: string) => {
+    if (!pendingInspection) return;
+    try {
+      const updated = await getStagedSheet(pendingInspection.staging_id, sheetName);
+      setPendingInspection(updated);
+    } catch (err: unknown) {
+      showAlert({
+        title: 'Sheet Load Failed',
+        message: err instanceof Error ? err.message : 'Failed to switch sheet tab.',
+        type: 'error',
+      });
+    }
+  };
+
+  const handleConfirmSmartImport = async (strategy: 'cleaned' | 'raw' | 'all_sheets', selectedTables: string[]) => {
+    if (!pendingInspection) return;
+    setConfirmingImport(true);
+    try {
+      const res = (await confirmStagedUpload({
+        staging_id: pendingInspection.staging_id,
+        strategy,
+        selected_tables: selectedTables,
+        mode: pendingInspection.mode,
+      })) as unknown as { table_name?: string };
+      setPendingInspection(null);
+      await fetchTables(res.table_name);
+      onRefreshData?.();
+    } catch (err: unknown) {
+      showAlert({
+        title: 'Import Failed',
+        message: err instanceof Error ? err.message : 'Failed to import tables.',
+        type: 'error',
+      });
+    } finally {
+      setConfirmingImport(false);
     }
   };
 
@@ -324,6 +394,25 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
     }
   };
 
+  const handleCheckoutVersion = async (commitId: string) => {
+    if (!selectedTable) return;
+    setCheckingOut(commitId);
+    try {
+      await checkoutTableVersion(selectedTable, commitId);
+      await fetchTables(selectedTable);
+      await fetchInspector(selectedTable, 'edits');
+      onRefreshData?.();
+    } catch (err: unknown) {
+      showAlert({
+        title: 'Version Switch Failed',
+        message: err instanceof Error ? err.message : 'Unable to switch table version.',
+        type: 'error',
+      });
+    } finally {
+      setCheckingOut(null);
+    }
+  };
+
   const selectedTableObj = tables.find((t) => t.table_name === selectedTable) || null;
   const pendingEditCount = Object.keys(editedCells).length;
 
@@ -366,14 +455,24 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
 
         <div className="flex items-center gap-2 shrink-0">
           {tables.length > 0 && (
-            <button
-              onClick={handleExportSchema}
-              title="Export complete multi-table MCP schema JSON (with required fields & types)"
-              className="bg-[#F8FAFC] hover:bg-slate-100 text-[#0F172A] border border-[#E2E8F0] text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
-            >
-              <FileJson className="w-3.5 h-3.5 text-blue-600" />
-              <span>Export Schema</span>
-            </button>
+            <>
+              <button
+                onClick={() => setShowExportModal(true)}
+                title="Export selected tables as Excel workbook (.xlsx) or separate CSV files"
+                className="bg-[#F8FAFC] hover:bg-slate-100 text-[#0F172A] border border-[#E2E8F0] text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Export</span>
+              </button>
+              <button
+                onClick={handleExportSchema}
+                title="Export complete multi-table MCP schema JSON (with required fields & types)"
+                className="bg-[#F8FAFC] hover:bg-slate-100 text-[#0F172A] border border-[#E2E8F0] text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+              >
+                <FileJson className="w-3.5 h-3.5 text-blue-600" />
+                <span>Export Schema</span>
+              </button>
+            </>
           )}
 
           <button
@@ -520,23 +619,12 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
         </div>
       )}
 
-      {/* 3. Auto-Detected Join Relationships Bar */}
-      {relationships.length > 0 && (
-        <div className="bg-indigo-50/60 border border-indigo-100 rounded-xl px-4 py-2.5 flex items-center gap-2.5 flex-wrap">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-800 shrink-0">
-            <Link2 className="w-4 h-4 text-indigo-600" />
-            <span>Detected Join Keys:</span>
-          </div>
-          {relationships.map((rel, idx) => (
-            <span
-              key={idx}
-              className="bg-white border border-indigo-200 text-indigo-700 text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-lg shadow-2xs"
-            >
-              {rel.from_table}.{rel.from_col} ↔ {rel.to_table}.{rel.to_col}
-            </span>
-          ))}
-        </div>
-      )}
+      {/* 3. Verified & Editable Join Links Bar */}
+      <JoinLinksPanel
+        tables={tables}
+        relationships={relationships}
+        onChange={(next) => setRelationships(next)}
+      />
 
       {/* 4. In-Page Table Inspector (Schema & Validation + Quarantine & Repair + Preview) */}
       {selectedTableObj && (
@@ -585,6 +673,30 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
               >
                 <Eye className="w-3.5 h-3.5" />
                 <span>Data Preview</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('edits')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'edits'
+                    ? 'bg-white text-blue-600 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <History className="w-3.5 h-3.5" />
+                <span>Edits ({selectedTableObj.commits_count ?? 0})</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('airlock')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'airlock'
+                    ? 'bg-white text-emerald-700 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Shield className="w-3.5 h-3.5" />
+                <span>Privacy Airlock</span>
               </button>
             </div>
           </div>
@@ -751,14 +863,6 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
                   <p className="text-xs text-slate-500">
                     Showing up to 50 verified clean rows from <code className="font-mono text-slate-700">{previewData.table_name}</code> ({previewData.total_clean.toLocaleString()} total clean).
                   </p>
-                  <a
-                    href={getTableExportUrl(previewData.table_name)}
-                    download
-                    className="bg-[#F8FAFC] hover:bg-slate-100 text-[#0F172A] border border-[#E2E8F0] text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors shadow-2xs"
-                  >
-                    <Download className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Download CSV</span>
-                  </a>
                 </div>
                 <div className="overflow-x-auto border border-slate-200 rounded-xl max-h-[380px] overflow-y-auto">
                   <table className="w-full text-left border-collapse text-xs">
@@ -794,9 +898,105 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
                   </table>
                 </div>
               </div>
+            ) : activeTab === 'edits' && historyData ? (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <p className="text-xs text-slate-500">
+                    Non-destructive version history for <code className="font-mono text-slate-700">{historyData.table_name}</code>. Switching versions loads that commit into DuckDB without deleting newer edits.
+                  </p>
+                  <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Active HEAD: {historyData.head_commit_id}
+                  </span>
+                </div>
+
+                <div className="border border-slate-200 rounded-xl divide-y divide-slate-100">
+                  {historyData.versions.map((ver) => (
+                    <div
+                      key={ver.commit_id}
+                      className={`p-3.5 flex items-center justify-between gap-3 flex-wrap ${
+                        ver.is_active ? 'bg-emerald-50/40' : 'bg-white hover:bg-slate-50/70'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3 min-w-0">
+                        <span
+                          className={`font-mono text-xs font-bold px-2 py-0.5 rounded-lg border shrink-0 mt-0.5 ${
+                            ver.is_active
+                              ? 'bg-emerald-600 text-white border-emerald-600'
+                              : 'bg-slate-100 text-slate-700 border-slate-200'
+                          }`}
+                        >
+                          {ver.commit_id}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-bold text-slate-900">{ver.summary}</span>
+                            <span
+                              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                                ver.author === 'AI MCP'
+                                  ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                  : 'bg-slate-100 text-slate-600 border-slate-200'
+                              }`}
+                            >
+                              {ver.author}
+                            </span>
+                            {ver.is_active && (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                                Active (Main)
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-slate-500 mt-0.5 font-mono">
+                            {ver.clean_rows.toLocaleString()} clean / {ver.row_count.toLocaleString()} total rows · {ver.timestamp}
+                          </p>
+                        </div>
+                      </div>
+
+                      {!ver.is_active && (
+                        <button
+                          type="button"
+                          disabled={checkingOut !== null}
+                          onClick={() => handleCheckoutVersion(ver.commit_id)}
+                          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 text-xs font-semibold text-slate-700 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                        >
+                          {checkingOut === ver.commit_id ? 'Loading...' : 'Set as Main'}
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : activeTab === 'airlock' ? (
+              <AirlockPanel tableName={selectedTableObj.table_name} />
             ) : null}
           </div>
         </div>
+      )}
+
+      {showExportModal && (
+        <ExportModal
+          tables={tables}
+          onClose={() => setShowExportModal(false)}
+          onError={(msg) =>
+            showAlert({
+              title: 'Export Failed',
+              message: msg,
+              type: 'error',
+            })
+          }
+        />
+      )}
+
+      {pendingInspection && (
+        <SmartImportModal
+          inspection={pendingInspection}
+          isSubmitting={confirmingImport}
+          onSwitchSheet={handleSwitchStagedSheet}
+          onConfirm={handleConfirmSmartImport}
+          onCancel={() => {
+            cancelStagedUpload(pendingInspection.staging_id);
+            setPendingInspection(null);
+          }}
+        />
       )}
     </div>
   );

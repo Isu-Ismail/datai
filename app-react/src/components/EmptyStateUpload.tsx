@@ -8,7 +8,17 @@ import {
   FileJson,
   CheckCircle2,
 } from 'lucide-react';
-import { uploadSpreadsheet, loadDemoDataset, importDashboardConfig } from '../services/api';
+import {
+  uploadSpreadsheet,
+  inspectSpreadsheet,
+  getStagedSheet,
+  confirmStagedUpload,
+  cancelStagedUpload,
+  loadDemoDataset,
+  importDashboardConfig,
+} from '../services/api';
+import type { SheetInspectionResponse } from '../services/api';
+import { SmartImportModal } from './SmartImportModal';
 
 interface EmptyStateUploadProps {
   onDataLoaded: () => void;
@@ -20,6 +30,8 @@ export const EmptyStateUpload: React.FC<EmptyStateUploadProps> = ({ onDataLoaded
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [jsonNotice, setJsonNotice] = useState<string | null>(null);
+  const [pendingInspection, setPendingInspection] = useState<SheetInspectionResponse | null>(null);
+  const [confirmingImport, setConfirmingImport] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const jsonInputRef = useRef<HTMLInputElement>(null);
 
@@ -27,12 +39,56 @@ export const EmptyStateUpload: React.FC<EmptyStateUploadProps> = ({ onDataLoaded
     setLoading(true);
     setError(null);
     try {
-      await uploadSpreadsheet(file, headerOffset);
-      onDataLoaded();
+      if (headerOffset === 0) {
+        const inspection = await inspectSpreadsheet(file, 'replace');
+        if (inspection.is_messy_or_matrix || inspection.sheets.length > 1) {
+          setPendingInspection(inspection);
+          return;
+        }
+        await confirmStagedUpload({
+          staging_id: inspection.staging_id,
+          strategy: 'raw',
+          mode: 'replace',
+        });
+        onDataLoaded();
+      } else {
+        await uploadSpreadsheet(file, headerOffset);
+        onDataLoaded();
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Upload failed');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSwitchSheet = async (sheetName: string) => {
+    if (!pendingInspection) return;
+    try {
+      const updated = await getStagedSheet(pendingInspection.staging_id, sheetName);
+      setPendingInspection(updated);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load sheet tab');
+    }
+  };
+
+  const handleConfirmSmartImport = async (strategy: 'cleaned' | 'raw' | 'all_sheets', selectedTables: string[]) => {
+    if (!pendingInspection) return;
+    setConfirmingImport(true);
+    setError(null);
+    try {
+      await confirmStagedUpload({
+        staging_id: pendingInspection.staging_id,
+        strategy,
+        selected_tables: selectedTables,
+        mode: 'replace',
+      });
+      setPendingInspection(null);
+      onDataLoaded();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to import tables');
+    } finally {
+      setConfirmingImport(false);
     }
   };
 
@@ -187,6 +243,19 @@ export const EmptyStateUpload: React.FC<EmptyStateUploadProps> = ({ onDataLoaded
           </button>
         </div>
       </div>
+
+      {pendingInspection && (
+        <SmartImportModal
+          inspection={pendingInspection}
+          isSubmitting={confirmingImport}
+          onSwitchSheet={handleSwitchSheet}
+          onConfirm={handleConfirmSmartImport}
+          onCancel={() => {
+            cancelStagedUpload(pendingInspection.staging_id);
+            setPendingInspection(null);
+          }}
+        />
+      )}
     </div>
   );
 };

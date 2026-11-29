@@ -7,6 +7,7 @@ Zero external database required; runs entirely in local process RAM.
 """
 
 import asyncio
+from difflib import SequenceMatcher
 import io
 import json
 import logging
@@ -14,6 +15,7 @@ import os
 import re
 import time
 import uuid
+import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -27,6 +29,8 @@ from pydantic import BaseModel
 logger = logging.getLogger("datai-server")
 
 from engine.sanitizer.header import detect_header_row, sanitize_column_names
+from engine.sanitizer.sheet_inspector import inspect_and_decompose_sheet
+from engine.versioning import apply_commit_op, replay_table_to_commit, now_iso
 from engine.sanitizer.validator import (
     clean_and_flag_dataframe,
     strip_audit_column,
@@ -49,6 +53,9 @@ from engine.config.ai_client import (
     _get_best_gemini_key,
 )
 from engine.mcp_hub import ws_manager, handle_mcp_jsonrpc, MCP_TOOLS
+from engine.masker import MaskVault
+from engine.masker.profiler import MaskStrategy
+from engine.rehydrator import rehydrate_sql
 
 ROOT_DIR = Path(__file__).resolve().parent
 
@@ -87,8 +94,12 @@ class TableEntry:
         self.file_name = file_name
         self.raw_df = raw_df
         self.active_df = active_df
-        self.required_columns = required_columns
+        self.required_columns = list(required_columns)
+        self.initial_required_columns = list(required_columns)
         self.raw_table_name = f"raw_{table_name}"
+        self.created_at = now_iso()
+        self.head_commit_id = "v0"
+        self.commits: List[Dict[str, Any]] = []
 
 
 # Global session cache state
@@ -103,11 +114,56 @@ class StateStore:
     ai_provider: str = "gemini"
     tables: Dict[str, TableEntry] = {}
     primary_table: Optional[str] = None
+    staged_uploads: Dict[str, Dict[str, Any]] = {}
+    airlock_enabled: bool = False
+    mask_vault: MaskVault = MaskVault()
+    custom_relationships: List[Dict[str, Any]] = []
+    dismissed_relationships: set = set()
 
 state = StateStore()
 
 
 # --- Pydantic Schemas ---
+
+class ConfirmUploadRequest(BaseModel):
+    staging_id: str
+    strategy: str = "cleaned"
+    selected_tables: Optional[List[str]] = None
+    mode: str = "replace"
+
+
+class DeduplicateRequest(BaseModel):
+    key_columns: List[str] = []
+    strategy: str = "most_complete"
+
+
+class ExportBundleRequest(BaseModel):
+    tables: List[str]
+    scope: str = "clean"   # "clean" | "all" | "raw"
+    format: str = "xlsx"   # "xlsx" | "separate"
+
+
+class AirlockToggleRequest(BaseModel):
+    enabled: bool
+
+
+class AirlockRuleRequest(BaseModel):
+    table_name: str
+    column: str
+    strategy: MaskStrategy
+    domain: Optional[str] = None
+
+
+class AirlockRehydrateRequest(BaseModel):
+    sql: str
+
+
+class RelationshipRequest(BaseModel):
+    from_table: str
+    from_col: str
+    to_table: str
+    to_col: str
+
 
 class ChatRequest(BaseModel):
     message: str
@@ -539,11 +595,38 @@ def _sanitize_custom_table_name(raw_name: str) -> str:
 
 
 def _register_table_entry(entry: TableEntry) -> None:
-    """Registers a TableEntry's raw table and clean view in in-memory DuckDB."""
-    duckdb_session.register_dataframe(entry.raw_table_name, entry.active_df)
-    duckdb_session.conn.execute(
-        f"CREATE OR REPLACE VIEW {entry.table_name} AS SELECT * FROM {entry.raw_table_name} WHERE {AUDIT_COLUMN} = 1"
-    )
+    """Registers a TableEntry directly in in-memory DuckDB with all rows and __is_valid_audit."""
+    duckdb_session.register_dataframe(entry.table_name, entry.active_df)
+    if state.airlock_enabled:
+        _sync_airlock_views()
+
+
+def _sync_airlock_views() -> None:
+    """Syncs zero-copy DuckDB masked views and masked 50-row sample_meta when Airlock is ON."""
+    if not state.tables:
+        return
+    if state.airlock_enabled:
+        for t_name, entry in state.tables.items():
+            state.mask_vault.profile_table(t_name, entry.active_df)
+        state.mask_vault.link_columns_to_shared_domain(_detect_relationships())
+        for t_name, entry in state.tables.items():
+            state.mask_vault.sync_duckdb_masked_view(duckdb_session.conn, t_name, entry.active_df)
+        p_name = state.primary_table or next(iter(state.tables.keys()))
+        p_entry = state.tables[p_name]
+        q_air = f'"__airlock_{p_name}"'
+        duckdb_session.conn.execute(f"CREATE OR REPLACE VIEW __airlock_data AS SELECT * FROM {q_air}")
+        if AUDIT_COLUMN in p_entry.active_df.columns:
+            duckdb_session.conn.execute(
+                f'CREATE OR REPLACE VIEW __airlock_clean_data AS SELECT * FROM {q_air} WHERE "{AUDIT_COLUMN}" = 1'
+            )
+        else:
+            duckdb_session.conn.execute(f"CREATE OR REPLACE VIEW __airlock_clean_data AS SELECT * FROM {q_air}")
+        masked_head = state.mask_vault.mask_dataframe(p_name, p_entry.active_df.head(50))
+        state.sample_meta = sample_dataset_for_ai(masked_head, max_rows=50, valid_only=True)
+    else:
+        p_name = state.primary_table or next(iter(state.tables.keys()))
+        p_entry = state.tables[p_name]
+        state.sample_meta = sample_dataset_for_ai(p_entry.active_df, max_rows=50, valid_only=True)
 
 
 def _set_primary_table(table_name: str) -> None:
@@ -560,26 +643,85 @@ def _set_primary_table(table_name: str) -> None:
     duckdb_session.register_dataframe("data", entry.active_df)
     create_clean_view("data")
     duckdb_session.conn.execute("CREATE OR REPLACE VIEW df AS SELECT * FROM clean_data")
-    state.sample_meta = sample_dataset_for_ai(entry.active_df, max_rows=50, valid_only=True)
+    _sync_airlock_views()
 
 
-def _detect_relationships() -> List[Dict[str, str]]:
-    """Detects overlapping joinable column names across loaded tables."""
-    relationships: List[Dict[str, str]] = []
+def _norm_rel_key(t1: str, c1: str, t2: str, c2: str) -> tuple:
+    pair = sorted([(t1, c1), (t2, c2)])
+    return (pair[0][0], pair[0][1], pair[1][0], pair[1][1])
+
+
+def _compute_column_overlap(t1: str, c1: str, t2: str, c2: str) -> float:
+    """Computes normalized value overlap percentage (0..100) against the smaller unique key set."""
+    if t1 not in state.tables or t2 not in state.tables:
+        return 0.0
+    df1 = state.tables[t1].active_df
+    df2 = state.tables[t2].active_df
+    if c1 not in df1.columns or c2 not in df2.columns:
+        return 0.0
+    s1 = {str(v).strip().lower() for v in df1[c1].dropna().unique() if str(v).strip() != ""}
+    s2 = {str(v).strip().lower() for v in df2[c2].dropna().unique() if str(v).strip() != ""}
+    if not s1 or not s2:
+        return 0.0
+    overlap = len(s1 & s2)
+    denom = min(len(s1), len(s2))
+    return round((overlap / max(1, denom)) * 100.0, 1)
+
+
+def _detect_relationships() -> List[Dict[str, Any]]:
+    """
+    Detects value-verified (>=50% overlap) join relationships across loaded tables
+    plus user-defined custom relationships.
+    """
+    relationships: List[Dict[str, Any]] = []
+    seen_pairs: set = set()
+
+    # 1. Include user-defined manual links first
+    for rel in state.custom_relationships:
+        t1, c1 = rel["from_table"], rel["from_col"]
+        t2, c2 = rel["to_table"], rel["to_col"]
+        if t1 in state.tables and t2 in state.tables:
+            pct = _compute_column_overlap(t1, c1, t2, c2)
+            key = _norm_rel_key(t1, c1, t2, c2)
+            if key not in seen_pairs:
+                seen_pairs.add(key)
+                relationships.append({
+                    "id": rel["id"],
+                    "from_table": t1,
+                    "from_col": c1,
+                    "to_table": t2,
+                    "to_col": c2,
+                    "match_pct": pct,
+                    "source": "manual",
+                })
+
+    # 2. Auto-detect exact or fuzzy-similar column names with >= 50% value overlap
     names = list(state.tables.keys())
     for i in range(len(names)):
         for j in range(i + 1, len(names)):
             t1, t2 = names[i], names[j]
-            cols1 = {c.lower(): c for c in state.tables[t1].active_df.columns if c != AUDIT_COLUMN}
-            cols2 = {c.lower(): c for c in state.tables[t2].active_df.columns if c != AUDIT_COLUMN}
-            for lower_col, orig1 in cols1.items():
-                if lower_col in cols2:
-                    relationships.append({
-                        "from_table": t1,
-                        "from_col": orig1,
-                        "to_table": t2,
-                        "to_col": cols2[lower_col],
-                    })
+            cols1 = [c for c in state.tables[t1].active_df.columns if c != AUDIT_COLUMN]
+            cols2 = [c for c in state.tables[t2].active_df.columns if c != AUDIT_COLUMN]
+            for c1 in cols1:
+                for c2 in cols2:
+                    n1, n2 = c1.lower(), c2.lower()
+                    if n1 != n2 and SequenceMatcher(None, n1, n2).ratio() < 0.80:
+                        continue
+                    key = _norm_rel_key(t1, c1, t2, c2)
+                    if key in seen_pairs or key in state.dismissed_relationships:
+                        continue
+                    pct = _compute_column_overlap(t1, c1, t2, c2)
+                    if pct >= 50.0:
+                        seen_pairs.add(key)
+                        relationships.append({
+                            "id": f"auto:{t1}.{c1}__{t2}.{c2}",
+                            "from_table": t1,
+                            "from_col": c1,
+                            "to_table": t2,
+                            "to_col": c2,
+                            "match_pct": pct,
+                            "source": "auto",
+                        })
     return relationships
 
 
@@ -635,35 +777,61 @@ def _build_quarantine_response(entry: TableEntry) -> Dict[str, Any]:
     }
 
 
-def _apply_repairs_to_entry(entry: TableEntry, repairs: List[RepairRecord]) -> Dict[str, Any]:
-    """Applies inline cell repairs to a TableEntry and re-evaluates its audit flag."""
-    df = entry.active_df.copy()
-    raw_df = entry.raw_df.copy()
-    for repair in repairs:
-        idx = repair.row_index
-        if idx in df.index:
-            for col, new_val in repair.updated_fields.items():
-                if col in df.columns and col != AUDIT_COLUMN:
-                    parsed_val: Any = None if (new_val == "" or new_val is None) else new_val
-                    if parsed_val is not None and pd.api.types.is_numeric_dtype(df[col]):
-                        try:
-                            parsed_val = float(parsed_val) if pd.api.types.is_float_dtype(df[col]) else int(float(parsed_val))
-                        except (ValueError, TypeError):
-                            df[col] = df[col].astype("object")
-                            if col in raw_df.columns:
-                                raw_df[col] = raw_df[col].astype("object")
-                    df.at[idx, col] = parsed_val
-                    if idx in raw_df.index and col in raw_df.columns:
-                        raw_df.at[idx, col] = parsed_val
-    entry.raw_df = raw_df
-    re_flagged = clean_and_flag_dataframe(
-        strip_audit_column(df) if AUDIT_COLUMN in df.columns else df,
-        required_columns=entry.required_columns,
-    )
-    entry.active_df = re_flagged
+def record_table_commit(
+    entry: TableEntry,
+    author: str,
+    summary: str,
+    op_type: str,
+    op_params: Dict[str, Any],
+    new_df: pd.DataFrame,
+    new_req_cols: List[str],
+) -> Dict[str, Any]:
+    """Appends a lightweight Git-style commit to entry.commits and updates DuckDB HEAD."""
+    commit_id = f"c{len(entry.commits) + 1}"
+    total_rows = len(new_df)
+    clean_rows = int(new_df[AUDIT_COLUMN].sum()) if AUDIT_COLUMN in new_df.columns else total_rows
+    quarantine_rows = total_rows - clean_rows
+
+    commit_rec = {
+        "commit_id": commit_id,
+        "timestamp": now_iso(),
+        "author": author,
+        "summary": summary,
+        "op_type": op_type,
+        "op_params": op_params,
+        "row_count": total_rows,
+        "clean_rows": clean_rows,
+        "quarantine_rows": quarantine_rows,
+    }
+    entry.commits.append(commit_rec)
+    entry.head_commit_id = commit_id
+    entry.active_df = new_df
+    entry.required_columns = list(new_req_cols)
     _register_table_entry(entry)
     if state.primary_table == entry.table_name:
         _set_primary_table(entry.table_name)
+    return commit_rec
+
+
+def _apply_repairs_to_entry(entry: TableEntry, repairs: List[RepairRecord]) -> Dict[str, Any]:
+    """Applies inline cell repairs to a TableEntry as a commit without mutating v0 raw_df."""
+    repairs_map = {str(r.row_index): r.updated_fields for r in repairs}
+    re_flagged, new_req = apply_commit_op(
+        entry.active_df,
+        required_columns=entry.required_columns,
+        table_name=entry.table_name,
+        op_type="repair_cells",
+        op_params={"repairs": repairs_map},
+    )
+    record_table_commit(
+        entry,
+        author="User",
+        summary=f"Repaired {len(repairs)} quarantined row(s)",
+        op_type="repair_cells",
+        op_params={"repairs": repairs_map},
+        new_df=re_flagged,
+        new_req_cols=new_req,
+    )
     total_rows = len(re_flagged)
     clean_rows = int(re_flagged[AUDIT_COLUMN].sum())
     quarantine_rows = total_rows - clean_rows
@@ -678,13 +846,23 @@ def _apply_repairs_to_entry(entry: TableEntry, repairs: List[RepairRecord]) -> D
 
 
 def _update_validation_for_entry(entry: TableEntry, required_columns: List[str]) -> Dict[str, Any]:
-    """Updates required columns for a TableEntry and re-evaluates __is_valid_audit."""
-    entry.required_columns = required_columns
-    flagged_df = clean_and_flag_dataframe(entry.raw_df, required_columns=required_columns)
-    entry.active_df = flagged_df
-    _register_table_entry(entry)
-    if state.primary_table == entry.table_name:
-        _set_primary_table(entry.table_name)
+    """Updates required columns for a TableEntry as a commit and re-evaluates __is_valid_audit."""
+    flagged_df, new_req = apply_commit_op(
+        entry.active_df,
+        required_columns=entry.required_columns,
+        table_name=entry.table_name,
+        op_type="update_validation",
+        op_params={"required_columns": required_columns},
+    )
+    record_table_commit(
+        entry,
+        author="User",
+        summary=f"Updated required columns ({len(new_req)} required)",
+        op_type="update_validation",
+        op_params={"required_columns": required_columns},
+        new_df=flagged_df,
+        new_req_cols=new_req,
+    )
     total_rows = len(flagged_df)
     clean_rows = int(flagged_df[AUDIT_COLUMN].sum())
     quarantine_rows = total_rows - clean_rows
@@ -716,6 +894,9 @@ def _sync_dataframe(
             duckdb_session.drop_table_or_view(old_entry.raw_table_name)
         state.tables = {}
         state.primary_table = None
+        state.mask_vault = MaskVault()
+        state.custom_relationships = []
+        state.dismissed_relationships = set()
 
     if custom_table_name and custom_table_name.strip():
         table_name = _sanitize_custom_table_name(custom_table_name)
@@ -822,6 +1003,190 @@ async def upload_file(
     return {"message": "File processed successfully", **meta}
 
 
+@app.post("/api/upload/inspect")
+async def inspect_upload_file(
+    file: UploadFile = File(...),
+    sheet_name: Optional[str] = Form(None),
+    mode: str = Form("replace"),
+) -> Dict[str, Any]:
+    """
+    Stages an uploaded CSV/Excel file and returns both an Excel-faithful exact grid
+    and decomposed/unpivoted clean table previews before committing to DuckDB.
+    """
+    content = await file.read()
+    file_name = file.filename or "uploaded_spreadsheet"
+
+    try:
+        inspection = inspect_and_decompose_sheet(content, file_name, sheet_name=sheet_name)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Failed to inspect spreadsheet: {str(e)}")
+
+    # Keep staging cache bounded in RAM
+    while len(state.staged_uploads) >= 5:
+        oldest_key = next(iter(state.staged_uploads))
+        del state.staged_uploads[oldest_key]
+
+    staging_id = str(uuid.uuid4())
+    state.staged_uploads[staging_id] = {
+        "file_bytes": content,
+        "filename": file_name,
+        "mode": mode,
+        "inspection": inspection,
+    }
+
+    return {
+        "staging_id": staging_id,
+        "mode": mode,
+        **{k: v for k, v in inspection.items() if k != "_dataframes"},
+    }
+
+
+@app.get("/api/upload/staged/{staging_id}")
+def get_staged_sheet(staging_id: str, sheet_name: Optional[str] = None) -> Dict[str, Any]:
+    """Re-inspects a staged workbook for a different sheet tab without re-uploading."""
+    staged = state.staged_uploads.get(staging_id)
+    if not staged:
+        raise HTTPException(status_code=404, detail="Staged upload expired or not found.")
+
+    try:
+        inspection = inspect_and_decompose_sheet(
+            staged["file_bytes"],
+            staged["filename"],
+            sheet_name=sheet_name,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Failed to inspect sheet: {str(e)}")
+
+    staged["inspection"] = inspection
+    return {
+        "staging_id": staging_id,
+        "mode": staged["mode"],
+        **{k: v for k, v in inspection.items() if k != "_dataframes"},
+    }
+
+
+@app.delete("/api/upload/staged/{staging_id}")
+def delete_staged_upload(staging_id: str) -> Dict[str, Any]:
+    """Frees staged file bytes and parsed DataFrames from RAM on cancel."""
+    removed = state.staged_uploads.pop(staging_id, None)
+    return {"deleted": removed is not None, "staging_id": staging_id}
+
+
+@app.post("/api/upload/confirm")
+def confirm_staged_upload(req: ConfirmUploadRequest) -> Dict[str, Any]:
+    """Commits either the decomposed clean tables or the raw sheet into DuckDB."""
+    staged = state.staged_uploads.get(req.staging_id)
+    if not staged:
+        raise HTTPException(status_code=404, detail="Staged upload expired or not found.")
+
+    file_bytes: bytes = staged["file_bytes"]
+    file_name: str = staged["filename"]
+    inspection: Dict[str, Any] = staged["inspection"]
+    target_mode = req.mode or staged.get("mode", "replace")
+
+    loaded_tables: List[str] = []
+    last_meta: Dict[str, Any] = {}
+
+    if req.strategy == "all_sheets":
+        all_sheets = inspection.get("sheets") or []
+        skip_names = {"readme", "read_me", "read me", "info", "notes", "instructions"}
+        data_sheets = [s for s in all_sheets if s.strip().lower() not in skip_names] or all_sheets
+        first_table = True
+        for s_name in data_sheets:
+            try:
+                sheet_insp = inspect_and_decompose_sheet(file_bytes, file_name, sheet_name=s_name)
+            except Exception:
+                continue
+            s_dfs: Dict[str, pd.DataFrame] = sheet_insp.get("_dataframes") or {}
+            for tbl_key, raw_tbl_df in s_dfs.items():
+                if raw_tbl_df is None or raw_tbl_df.empty:
+                    continue
+                df_clean = raw_tbl_df.copy()
+                df_clean.columns = sanitize_column_names(df_clean.columns)
+                non_null_cols = [c for c in df_clean.columns if df_clean[c].notna().all()]
+                initial_required = non_null_cols if non_null_cols else list(df_clean.columns[:2])
+                flagged_df = clean_and_flag_dataframe(df_clean, required_columns=initial_required)
+                tbl_mode = target_mode if first_table else "append"
+                first_table = False
+                # Ensure unique table name across sheets
+                candidate_name = _sanitize_custom_table_name(tbl_key)
+                if candidate_name in state.tables and tbl_mode != "replace":
+                    candidate_name = _sanitize_custom_table_name(f"{s_name}_{tbl_key}")
+                last_meta = _sync_dataframe(
+                    flagged_df,
+                    f"{file_name} ({s_name})",
+                    raw_df=df_clean.copy(),
+                    required_columns=initial_required,
+                    mode=tbl_mode,
+                    custom_table_name=candidate_name,
+                )
+                loaded_tables.append(last_meta["table_name"])
+        if not loaded_tables:
+            raise HTTPException(status_code=400, detail="No data tables could be extracted from any sheet.")
+    elif req.strategy == "raw":
+        try:
+            if file_name.lower().endswith(".csv"):
+                raw_df = pd.read_csv(io.BytesIO(file_bytes), header=0)
+            else:
+                raw_df = pd.read_excel(io.BytesIO(file_bytes), sheet_name=inspection["active_sheet"], header=0)
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=f"Failed to parse raw sheet: {str(e)}")
+
+        raw_df.columns = sanitize_column_names(raw_df.columns)
+        non_null_cols = [c for c in raw_df.columns if raw_df[c].notna().all()]
+        initial_required = non_null_cols if non_null_cols else list(raw_df.columns[:2])
+        flagged_df = clean_and_flag_dataframe(raw_df, required_columns=initial_required)
+        last_meta = _sync_dataframe(
+            flagged_df,
+            file_name,
+            raw_df=raw_df.copy(),
+            required_columns=initial_required,
+            mode=target_mode,
+        )
+        loaded_tables.append(last_meta["table_name"])
+    else:
+        dataframes: Dict[str, pd.DataFrame] = inspection.get("_dataframes") or {}
+        if not dataframes:
+            raise HTTPException(status_code=400, detail="No clean tables could be extracted from this sheet.")
+
+        selected = req.selected_tables or list(dataframes.keys())
+        for idx, tbl_key in enumerate(selected):
+            if tbl_key not in dataframes:
+                continue
+            df_clean = dataframes[tbl_key].copy()
+            df_clean.columns = sanitize_column_names(df_clean.columns)
+            non_null_cols = [c for c in df_clean.columns if df_clean[c].notna().all()]
+            initial_required = non_null_cols if non_null_cols else list(df_clean.columns[:2])
+            flagged_df = clean_and_flag_dataframe(df_clean, required_columns=initial_required)
+            tbl_mode = target_mode if idx == 0 else "append"
+            last_meta = _sync_dataframe(
+                flagged_df,
+                f"{file_name} ({tbl_key})",
+                raw_df=df_clean.copy(),
+                required_columns=initial_required,
+                mode=tbl_mode,
+                custom_table_name=tbl_key,
+            )
+            loaded_tables.append(last_meta["table_name"])
+
+    if target_mode == "replace" or state.custom_dashboard is None:
+        state.custom_dashboard = {
+            "title": "datai Dashboard",
+            "description": "Empty analytical canvas",
+            "is_empty": True,
+            "metrics": [],
+            "charts": [],
+        }
+
+    del state.staged_uploads[req.staging_id]
+    ws_manager.broadcast_threadsafe("DASHBOARD_UPDATED", {"source": "upload", "tables": loaded_tables})
+    return {
+        "message": f"Loaded {len(loaded_tables)} table(s) into DuckDB",
+        "tables_loaded": loaded_tables,
+        **last_meta,
+    }
+
+
 @app.post("/api/demo")
 def load_demo_data() -> Dict[str, Any]:
     """Loads the canonical Q3 Regional Sales demo dataset (1,438 rows, 18 quarantined)."""
@@ -845,9 +1210,91 @@ def load_demo_data() -> Dict[str, Any]:
     return {"message": "Demo dataset loaded successfully", **meta}
 
 
+def _parse_filters_param(filters: Optional[str]) -> Optional[Dict[str, str]]:
+    """Safely parses a JSON-encoded filter dictionary from query params."""
+    if not filters or not filters.strip():
+        return None
+    try:
+        parsed = json.loads(filters)
+        if not isinstance(parsed, dict):
+            return None
+        clean = {
+            str(k): str(v)
+            for k, v in parsed.items()
+            if v is not None and str(v).strip() != ""
+        }
+        return clean or None
+    except Exception:
+        return None
+
+
+@app.get("/api/dashboard/filters")
+def get_dashboard_filters() -> Dict[str, Any]:
+    """Auto-detects top categorical slicer dimensions from the active dataset."""
+    if state.active_df is None or state.active_df.empty:
+        return {"has_data": False, "filters": []}
+
+    df = state.active_df
+    if AUDIT_COLUMN in df.columns:
+        df = df[df[AUDIT_COLUMN] == 1]
+
+    if df.empty:
+        return {"has_data": True, "filters": []}
+
+    configured = (state.custom_dashboard or {}).get("filters")
+    filter_defs: List[Dict[str, Any]] = []
+
+    if isinstance(configured, list) and len(configured) > 0:
+        for item in configured:
+            col = item.get("column") if isinstance(item, dict) else str(item)
+            label = item.get("label") if isinstance(item, dict) and item.get("label") else col.replace("_", " ").title()
+            if col in df.columns and col != AUDIT_COLUMN:
+                vals = df[col].dropna().astype(str).value_counts().head(40).index.tolist()
+                if len(vals) >= 1:
+                    filter_defs.append({"column": col, "label": label, "options": vals})
+        return {"has_data": True, "filters": filter_defs}
+
+    # Auto-detect up to 4 best categorical slicer columns
+    skip_tokens = ("id", "email", "phone", "contact", "mobile", "url", "link", "address", "timestamp", "date")
+    candidates: List[tuple[int, str, List[str]]] = []
+    for col in df.columns:
+        if col == AUDIT_COLUMN:
+            continue
+        col_lower = col.lower()
+        if any(tok in col_lower for tok in skip_tokens):
+            continue
+        series = df[col].dropna()
+        if series.empty:
+            continue
+        nunique = int(series.nunique())
+        if nunique < 2 or nunique > 35:
+            continue
+        # Skip 1-to-1 unique identifiers (e.g., names/codes where every row is distinct)
+        if len(series) >= 4 and nunique >= len(series):
+            continue
+        is_categorical_dtype = pd.api.types.is_object_dtype(series) or pd.api.types.is_string_dtype(series) or isinstance(series.dtype, pd.CategoricalDtype)
+        if not is_categorical_dtype:
+            continue
+        # Prefer columns with 3-15 distinct values
+        score = abs(8 - nunique)
+        vals = series.astype(str).value_counts().head(35).index.tolist()
+        candidates.append((score, col, vals))
+
+    candidates.sort(key=lambda x: x[0])
+    for _, col, vals in candidates[:4]:
+        filter_defs.append({
+            "column": col,
+            "label": col.replace("_", " ").title(),
+            "options": vals,
+        })
+
+    return {"has_data": True, "filters": filter_defs}
+
+
 @app.get("/api/dashboard/summary")
-def get_dashboard_summary() -> Dict[str, Any]:
+def get_dashboard_summary(filters: Optional[str] = None) -> Dict[str, Any]:
     """Computes exact executive KPI metrics from in-memory DuckDB."""
+    parsed_filters = _parse_filters_param(filters)
     if state.active_df is None or state.active_df.empty:
         return {
             "has_data": False,
@@ -907,7 +1354,7 @@ def get_dashboard_summary() -> Dict[str, Any]:
         custom_metrics = []
         for m in state.custom_dashboard["metrics"]:
             try:
-                raw_val = query_metric(m.get("sql", "SELECT 0")) if "sql" in m else m.get("value", 0)
+                raw_val = query_metric(m.get("sql", "SELECT 0"), filters=parsed_filters) if "sql" in m else m.get("value", 0)
                 val = raw_val.item() if hasattr(raw_val, "item") else raw_val
             except Exception:
                 val = m.get("value", 0)
@@ -940,13 +1387,13 @@ def get_dashboard_summary() -> Dict[str, Any]:
         }
 
     try:
-        raw_rev = query_metric("SELECT SUM(revenue_usd) FROM clean_data") or 1482900.0
+        raw_rev = query_metric("SELECT SUM(revenue_usd) FROM clean_data", filters=parsed_filters) or 1482900.0
         total_rev = float(raw_rev.item() if hasattr(raw_rev, "item") else raw_rev)
 
-        raw_orders = query_metric("SELECT COUNT(*) FROM clean_data") or clean_rows
+        raw_orders = query_metric("SELECT COUNT(*) FROM clean_data", filters=parsed_filters) or clean_rows
         order_count = int(raw_orders.item() if hasattr(raw_orders, "item") else raw_orders)
 
-        raw_avg = query_metric("SELECT AVG(revenue_usd) FROM clean_data") or 1044.30
+        raw_avg = query_metric("SELECT AVG(revenue_usd) FROM clean_data", filters=parsed_filters) or 1044.30
         avg_rev = float(raw_avg.item() if hasattr(raw_avg, "item") else raw_avg)
     except Exception:
         total_rev = float(clean_rows * 1044.30)
@@ -1000,8 +1447,9 @@ def get_dashboard_summary() -> Dict[str, Any]:
 
 
 @app.get("/api/dashboard/charts")
-def get_dashboard_charts() -> Dict[str, Any]:
+def get_dashboard_charts(filters: Optional[str] = None) -> Dict[str, Any]:
     """Returns aggregated datasets for executive dashboard charts."""
+    parsed_filters = _parse_filters_param(filters)
     if state.active_df is None or state.active_df.empty:
         return {"has_data": False, "charts": {}}
 
@@ -1023,6 +1471,7 @@ def get_dashboard_charts() -> Dict[str, Any]:
             "has_data": True,
             "is_empty_dashboard": True,
             "titles": {},
+            "filter_columns": {},
             "revenue_by_region": [],
             "segment_mix": [],
             "monthly_trend": [],
@@ -1031,10 +1480,12 @@ def get_dashboard_charts() -> Dict[str, Any]:
 
     # If custom dashboard JSON is loaded, dynamically evaluate custom chart/widget queries
     raw_widgets = (state.custom_dashboard.get("charts") or []) + (state.custom_dashboard.get("widgets") or [])
+    valid_df_cols = set(state.active_df.columns) - {AUDIT_COLUMN}
     if state.custom_dashboard and ("charts" in state.custom_dashboard or "widgets" in state.custom_dashboard):
         custom_charts: Dict[str, Any] = {
             "has_data": True,
             "titles": {c.get("id"): c.get("title") for c in raw_widgets if "id" in c and "title" in c},
+            "filter_columns": {},
             "extra_charts": [],
         }
         for c in raw_widgets:
@@ -1052,7 +1503,7 @@ def get_dashboard_charts() -> Dict[str, Any]:
 
             if c_sql:
                 try:
-                    cdf = query_chart_data(c_sql)
+                    cdf = query_chart_data(c_sql, filters=parsed_filters)
                     if max_rows > 0:
                         cdf = cdf.head(max_rows)
                     cdf_clean = cdf.astype(object).where(pd.notna(cdf), None)
@@ -1076,8 +1527,16 @@ def get_dashboard_charts() -> Dict[str, Any]:
                         "dtype": str(inspect_df[col].dtype),
                     })
 
-            custom_charts[c_id] = records
-            if c_id not in ["revenue_by_region", "segment_mix", "monthly_trend"]:
+            filter_col = c.get("filter_column")
+            if not filter_col and col_names and col_names[0] in valid_df_cols:
+                filter_col = col_names[0]
+
+            is_legacy_slot = c_id in ["revenue_by_region", "segment_mix", "monthly_trend"] and c_type in ["bar", "donut", "line", "horizontal_bar"]
+            if is_legacy_slot:
+                custom_charts[c_id] = records
+                if filter_col:
+                    custom_charts["filter_columns"][c_id] = filter_col
+            else:
                 custom_charts["extra_charts"].append({
                     "id": c_id,
                     "title": c_title,
@@ -1087,13 +1546,15 @@ def get_dashboard_charts() -> Dict[str, Any]:
                     "col_span": c_span,
                     "items": c_items,
                     "highlight_nulls": highlight_nulls,
+                    "filter_column": filter_col,
                 })
         return custom_charts
 
     # 1. Revenue by Region (Horizontal Bar Chart)
     try:
         region_df = query_chart_data(
-            "SELECT region, SUM(revenue_usd) AS revenue FROM clean_data GROUP BY region ORDER BY revenue DESC"
+            "SELECT region, SUM(revenue_usd) AS revenue FROM clean_data GROUP BY region ORDER BY revenue DESC",
+            filters=parsed_filters,
         )
         region_data = region_df.to_dict(orient="records")
     except Exception:
@@ -1107,7 +1568,8 @@ def get_dashboard_charts() -> Dict[str, Any]:
     # 2. Segment Mix (Donut Chart)
     try:
         segment_df = query_chart_data(
-            "SELECT segment, COUNT(*) AS count, SUM(revenue_usd) AS revenue FROM clean_data GROUP BY segment ORDER BY count DESC"
+            "SELECT segment, COUNT(*) AS count, SUM(revenue_usd) AS revenue FROM clean_data GROUP BY segment ORDER BY count DESC",
+            filters=parsed_filters,
         )
         segment_data = segment_df.to_dict(orient="records")
     except Exception:
@@ -1120,7 +1582,8 @@ def get_dashboard_charts() -> Dict[str, Any]:
     # 3. Monthly Clean Revenue Trend (Line Chart)
     try:
         trend_df = query_chart_data(
-            "SELECT month, SUM(revenue_usd) AS revenue FROM clean_data GROUP BY month ORDER BY month"
+            "SELECT month, SUM(revenue_usd) AS revenue FROM clean_data GROUP BY month ORDER BY month",
+            filters=parsed_filters,
         )
         month_map = {
             "2026-04": "Apr", "2026-05": "May", "2026-06": "Jun",
@@ -1167,6 +1630,17 @@ def chat_copilot(req: ChatRequest) -> Dict[str, Any]:
     provider_used = ai_result.get("provider_used", "DuckDB Engine")
     key_status = ai_result.get("key_status", "valid")
 
+    masked_sql: Optional[str] = None
+    airlock_warnings: List[str] = []
+    if state.airlock_enabled and sql:
+        rev_aliases = {f"__airlock_{t}": t for t in state.tables.keys()}
+        rev_aliases.update({"__airlock_data": "data", "__airlock_clean_data": "clean_data"})
+        reh = rehydrate_sql(sql, state.mask_vault, table_aliases=rev_aliases)
+        if reh.rehydrated_sql != sql:
+            masked_sql = sql
+            sql = reh.rehydrated_sql
+        airlock_warnings = reh.warnings
+
     # Ensure view 'df' exists pointing to clean_data
     if duckdb_session.has_table("clean_data"):
         duckdb_session.conn.execute("CREATE OR REPLACE VIEW df AS SELECT * FROM clean_data")
@@ -1183,6 +1657,9 @@ def chat_copilot(req: ChatRequest) -> Dict[str, Any]:
     return {
         "insight": insight,
         "sql": sql,
+        "masked_sql": masked_sql,
+        "airlock_enabled": state.airlock_enabled,
+        "airlock_warnings": airlock_warnings,
         "latency": f"{elapsed_ms} ms",
         "provider_used": provider_used,
         "key_status": key_status,
@@ -1415,6 +1892,8 @@ def list_loaded_tables() -> Dict[str, Any]:
             "quarantine_rows": quar_rows,
             "columns_count": len([c for c in df.columns if c != AUDIT_COLUMN]),
             "is_primary": name == state.primary_table,
+            "head_commit_id": entry.head_commit_id,
+            "commits_count": len(entry.commits),
         })
 
     return {
@@ -1424,6 +1903,90 @@ def list_loaded_tables() -> Dict[str, Any]:
         "total_rows": total_rows_all,
         "total_quarantine_rows": total_quarantine_all,
     }
+
+
+def _validate_relationship_request(req: RelationshipRequest) -> float:
+    if req.from_table not in state.tables:
+        raise HTTPException(status_code=404, detail=f"Table '{req.from_table}' not found")
+    if req.to_table not in state.tables:
+        raise HTTPException(status_code=404, detail=f"Table '{req.to_table}' not found")
+    if req.from_table == req.to_table:
+        raise HTTPException(status_code=400, detail="Cannot link a table to itself.")
+    if req.from_col not in state.tables[req.from_table].active_df.columns:
+        raise HTTPException(status_code=400, detail=f"Column '{req.from_col}' not found in '{req.from_table}'")
+    if req.to_col not in state.tables[req.to_table].active_df.columns:
+        raise HTTPException(status_code=400, detail=f"Column '{req.to_col}' not found in '{req.to_table}'")
+
+    pct = _compute_column_overlap(req.from_table, req.from_col, req.to_table, req.to_col)
+    if pct < 50.0:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Link invalid: only {pct}% value overlap between {req.from_table}.{req.from_col} and {req.to_table}.{req.to_col} (minimum 50% required).",
+        )
+    return pct
+
+
+@app.post("/api/relationships")
+def create_relationship(req: RelationshipRequest) -> Dict[str, Any]:
+    """Creates a verified (>=50% overlap) cross-table join link and syncs Airlock domains."""
+    _validate_relationship_request(req)
+    key = _norm_rel_key(req.from_table, req.from_col, req.to_table, req.to_col)
+    state.dismissed_relationships.discard(key)
+
+    existing = [r for r in state.custom_relationships if _norm_rel_key(r["from_table"], r["from_col"], r["to_table"], r["to_col"]) == key]
+    if not existing:
+        state.custom_relationships.append({
+            "id": f"manual:{uuid.uuid4().hex[:8]}",
+            "from_table": req.from_table,
+            "from_col": req.from_col,
+            "to_table": req.to_table,
+            "to_col": req.to_col,
+        })
+    if state.airlock_enabled:
+        _sync_airlock_views()
+    return {"relationships": _detect_relationships()}
+
+
+@app.put("/api/relationships/{rel_id:path}")
+def update_relationship(rel_id: str, req: RelationshipRequest) -> Dict[str, Any]:
+    """Edits an existing auto or manual join link after verifying >=50% overlap."""
+    _validate_relationship_request(req)
+    # Remove old manual or dismiss old auto
+    if rel_id.startswith("auto:"):
+        for r in _detect_relationships():
+            if r["id"] == rel_id:
+                state.dismissed_relationships.add(_norm_rel_key(r["from_table"], r["from_col"], r["to_table"], r["to_col"]))
+                break
+    else:
+        state.custom_relationships = [r for r in state.custom_relationships if r["id"] != rel_id]
+
+    key = _norm_rel_key(req.from_table, req.from_col, req.to_table, req.to_col)
+    state.dismissed_relationships.discard(key)
+    state.custom_relationships.append({
+        "id": rel_id if not rel_id.startswith("auto:") else f"manual:{uuid.uuid4().hex[:8]}",
+        "from_table": req.from_table,
+        "from_col": req.from_col,
+        "to_table": req.to_table,
+        "to_col": req.to_col,
+    })
+    if state.airlock_enabled:
+        _sync_airlock_views()
+    return {"relationships": _detect_relationships()}
+
+
+@app.delete("/api/relationships/{rel_id:path}")
+def delete_relationship(rel_id: str) -> Dict[str, Any]:
+    """Deletes a manual link or dismisses an auto-detected link for the session."""
+    if rel_id.startswith("auto:"):
+        for r in _detect_relationships():
+            if r["id"] == rel_id:
+                state.dismissed_relationships.add(_norm_rel_key(r["from_table"], r["from_col"], r["to_table"], r["to_col"]))
+                break
+    else:
+        state.custom_relationships = [r for r in state.custom_relationships if r["id"] != rel_id]
+    if state.airlock_enabled:
+        _sync_airlock_views()
+    return {"relationships": _detect_relationships()}
 
 
 @app.post("/api/tables/{table_name}/primary")
@@ -1446,6 +2009,7 @@ def rename_table_endpoint(table_name: str, req: RenameTableRequest) -> Dict[str,
 
     duckdb_session.drop_table_or_view(entry.table_name)
     duckdb_session.drop_table_or_view(entry.raw_table_name)
+    duckdb_session.drop_table_or_view(f"__airlock_{entry.table_name}")
 
     entry.table_name = new_clean
     entry.raw_table_name = f"raw_{new_clean}"
@@ -1473,7 +2037,14 @@ def delete_table_endpoint(table_name: str) -> Dict[str, Any]:
     entry = _get_table_entry(table_name)
     duckdb_session.drop_table_or_view(entry.table_name)
     duckdb_session.drop_table_or_view(entry.raw_table_name)
+    duckdb_session.drop_table_or_view(f"__airlock_{entry.table_name}")
     del state.tables[table_name]
+    state.custom_relationships = [
+        r for r in state.custom_relationships
+        if r["from_table"] != table_name and r["to_table"] != table_name
+    ]
+    if state.airlock_enabled and state.tables:
+        _sync_airlock_views()
 
     if not state.tables:
         state.active_df = None
@@ -1545,6 +2116,274 @@ def export_single_table_csv(table_name: str) -> StreamingResponse:
         iter([stream.getvalue()]),
         media_type="text/csv",
         headers={"Content-Disposition": f"attachment; filename={table_name}_clean.csv"},
+    )
+
+
+@app.get("/api/tables/{table_name}/history")
+def get_table_history(table_name: str) -> Dict[str, Any]:
+    """Returns the non-destructive Git-style commit log and active HEAD for a table."""
+    entry = _get_table_entry(table_name)
+    v0_total = len(entry.raw_df)
+    versions = [
+        {
+            "commit_id": "v0",
+            "timestamp": entry.created_at,
+            "author": "Upload",
+            "summary": "Original uploaded snapshot",
+            "op_type": "base",
+            "row_count": v0_total,
+            "clean_rows": v0_total,
+            "quarantine_rows": 0,
+            "is_active": entry.head_commit_id == "v0",
+        }
+    ]
+    for c in entry.commits:
+        versions.append({
+            **c,
+            "is_active": c["commit_id"] == entry.head_commit_id,
+        })
+
+    return {
+        "table_name": table_name,
+        "head_commit_id": entry.head_commit_id,
+        "commits_count": len(entry.commits),
+        "versions": versions,
+    }
+
+
+@app.post("/api/tables/{table_name}/checkout/{commit_id}")
+def checkout_table_version(table_name: str, commit_id: str) -> Dict[str, Any]:
+    """
+    Non-destructively switches a table's active HEAD to any commit (v0, c1, c2...)
+    without deleting newer commits or affecting other tables.
+    """
+    entry = _get_table_entry(table_name)
+    other_tables = {k: v.active_df for k, v in state.tables.items() if k != table_name}
+    try:
+        new_df, new_req = replay_table_to_commit(
+            raw_df=entry.raw_df,
+            initial_required_columns=entry.initial_required_columns,
+            table_name=table_name,
+            commits=entry.commits,
+            target_commit_id=commit_id,
+            other_tables=other_tables,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+    entry.active_df = new_df
+    entry.required_columns = new_req
+    entry.head_commit_id = commit_id
+    _register_table_entry(entry)
+    if state.primary_table == table_name:
+        _set_primary_table(table_name)
+
+    ws_manager.broadcast_threadsafe("DASHBOARD_UPDATED", {"source": "checkout", "table": table_name, "commit_id": commit_id})
+    return {
+        "message": f"Table '{table_name}' switched to version '{commit_id}' (newer commits preserved).",
+        "table_name": table_name,
+        "head_commit_id": commit_id,
+        "total_rows": len(new_df),
+        "clean_rows": int(new_df[AUDIT_COLUMN].sum()) if AUDIT_COLUMN in new_df.columns else len(new_df),
+    }
+
+
+@app.post("/api/tables/{table_name}/deduplicate")
+def deduplicate_table_endpoint(table_name: str, req: DeduplicateRequest) -> Dict[str, Any]:
+    """Deduplicates a table in-memory and records a reversible commit."""
+    entry = _get_table_entry(table_name)
+    before_rows = len(entry.active_df)
+    try:
+        new_df, new_req = apply_commit_op(
+            entry.active_df,
+            required_columns=entry.required_columns,
+            table_name=table_name,
+            op_type="deduplicate",
+            op_params={"key_columns": req.key_columns, "strategy": req.strategy},
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    after_rows = len(new_df)
+    diff = before_rows - after_rows
+    key_desc = ", ".join(req.key_columns) if req.key_columns else "all columns"
+    summary = f"Deduplicated on ({key_desc}) via {req.strategy} ({diff} rows removed)"
+    commit_rec = record_table_commit(
+        entry,
+        author="User",
+        summary=summary,
+        op_type="deduplicate",
+        op_params={"key_columns": req.key_columns, "strategy": req.strategy},
+        new_df=new_df,
+        new_req_cols=new_req,
+    )
+    ws_manager.broadcast_threadsafe("DASHBOARD_UPDATED", {"source": "deduplicate", "table": table_name})
+    return {"message": summary, "commit": commit_rec, "table_name": table_name}
+
+
+@app.post("/api/tables/export-bundle")
+def export_tables_bundle(req: ExportBundleRequest) -> StreamingResponse:
+    """
+    Unified export endpoint: exports 1 or more selected tables as either a single
+    multi-sheet .xlsx workbook or separate CSV file(s) (.csv or .zip), in clean,
+    all-rows, or original v0 raw scope.
+    """
+    if not req.tables:
+        raise HTTPException(status_code=400, detail="Select at least one table to export.")
+
+    export_dfs: Dict[str, pd.DataFrame] = {}
+    for t_name in req.tables:
+        entry = _get_table_entry(t_name)
+        if req.scope == "raw":
+            df_out = entry.raw_df.copy()
+        elif req.scope == "all":
+            df_out = entry.active_df.copy()
+        else:
+            df = entry.active_df
+            df_out = df[df[AUDIT_COLUMN] == 1] if AUDIT_COLUMN in df.columns else df.copy()
+            df_out = strip_audit_column(df_out)
+        export_dfs[t_name] = df_out
+
+    scope_tag = req.scope
+    if req.format == "xlsx":
+        buf = io.BytesIO()
+        used_sheet_names: set[str] = set()
+        with pd.ExcelWriter(buf, engine="openpyxl") as writer:
+            for t_name, df_out in export_dfs.items():
+                base_sh = t_name[:31]
+                sh_name = base_sh
+                idx = 1
+                while sh_name in used_sheet_names:
+                    suffix = f"_{idx}"
+                    sh_name = f"{base_sh[:31 - len(suffix)]}{suffix}"
+                    idx += 1
+                used_sheet_names.add(sh_name)
+                df_out.to_excel(writer, sheet_name=sh_name, index=False)
+        buf.seek(0)
+        fname = f"{req.tables[0]}_{scope_tag}.xlsx" if len(req.tables) == 1 else f"datai_export_{scope_tag}.xlsx"
+        return StreamingResponse(
+            iter([buf.getvalue()]),
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f"attachment; filename={fname}"},
+        )
+
+    # Separate files: single CSV if 1 table, ZIP of CSVs if multiple
+    if len(export_dfs) == 1:
+        t_name, df_out = next(iter(export_dfs.items()))
+        csv_buf = io.StringIO()
+        df_out.to_csv(csv_buf, index=False)
+        csv_buf.seek(0)
+        return StreamingResponse(
+            iter([csv_buf.getvalue()]),
+            media_type="text/csv",
+            headers={"Content-Disposition": f"attachment; filename={t_name}_{scope_tag}.csv"},
+        )
+
+    zip_buf = io.BytesIO()
+    with zipfile.ZipFile(zip_buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for t_name, df_out in export_dfs.items():
+            zf.writestr(f"{t_name}_{scope_tag}.csv", df_out.to_csv(index=False))
+    zip_buf.seek(0)
+    return StreamingResponse(
+        iter([zip_buf.getvalue()]),
+        media_type="application/zip",
+        headers={"Content-Disposition": f"attachment; filename=datai_export_{scope_tag}.zip"},
+    )
+
+
+def _build_airlock_status_payload() -> Dict[str, Any]:
+    tables_payload: Dict[str, List[Dict[str, Any]]] = {}
+    for t_name, entry in state.tables.items():
+        rules = state.mask_vault.profile_table(t_name, entry.active_df)
+        col_list: List[Dict[str, Any]] = []
+        for col, rule in rules.items():
+            sample_masked = (
+                str(state.mask_vault.mask_value(rule.sample_before, rule.strategy, rule.domain))
+                if rule.sample_before != "" and rule.strategy != "none"
+                else rule.sample_before
+            )
+            col_list.append({
+                "column": rule.column,
+                "strategy": rule.strategy,
+                "domain": rule.domain,
+                "detected_type": rule.detected_type,
+                "sample_before": rule.sample_before,
+                "sample_masked": sample_masked,
+            })
+        tables_payload[t_name] = col_list
+    return {
+        "enabled": state.airlock_enabled,
+        "tables": tables_payload,
+        "masked_token_count": sum(len(m) for m in state.mask_vault.domain_reverse.values()),
+    }
+
+
+@app.get("/api/airlock/status")
+def get_airlock_status() -> Dict[str, Any]:
+    """Returns Privacy Airlock status and per-table column masking rules."""
+    return _build_airlock_status_payload()
+
+
+@app.post("/api/airlock/toggle")
+def toggle_airlock(req: AirlockToggleRequest) -> Dict[str, Any]:
+    """Toggles Privacy Airlock Mode ON/OFF and syncs DuckDB masked views."""
+    state.airlock_enabled = bool(req.enabled)
+    _sync_airlock_views()
+    ws_manager.broadcast_threadsafe("DASHBOARD_UPDATED", {"source": "airlock", "enabled": state.airlock_enabled})
+    return _build_airlock_status_payload()
+
+
+@app.post("/api/airlock/rules")
+def update_airlock_rule(req: AirlockRuleRequest) -> Dict[str, Any]:
+    """Updates masking strategy/domain for a specific column and refreshes DuckDB view."""
+    if req.table_name not in state.tables:
+        raise HTTPException(status_code=404, detail=f"Table '{req.table_name}' not found")
+    entry = state.tables[req.table_name]
+    if req.column not in entry.active_df.columns:
+        raise HTTPException(status_code=400, detail=f"Column '{req.column}' not found in '{req.table_name}'")
+    state.mask_vault.update_column_rule(req.table_name, req.column, req.strategy, req.domain)
+    _sync_airlock_views()
+    return _build_airlock_status_payload()
+
+
+@app.post("/api/airlock/rehydrate-sql")
+def rehydrate_airlock_sql(req: AirlockRehydrateRequest) -> Dict[str, Any]:
+    """Rehydrates external masked SQL back to real literals using AST transformation."""
+    rev_aliases = {f"__airlock_{t}": t for t in state.tables.keys()}
+    rev_aliases.update({"__airlock_data": "data", "__airlock_clean_data": "clean_data"})
+    res = rehydrate_sql(req.sql, state.mask_vault, table_aliases=rev_aliases)
+    return {
+        "rehydrated_sql": res.rehydrated_sql,
+        "replacements_count": res.replacements_count,
+        "warnings": res.warnings,
+    }
+
+
+@app.get("/api/airlock/export-bundle")
+def export_airlock_bundle() -> StreamingResponse:
+    """Exports a .zip containing masked Excel workbook (all tables) + mask.config.json."""
+    if not state.tables:
+        raise HTTPException(status_code=400, detail="No tables loaded to export.")
+    import json as _json
+
+    xlsx_buf = io.BytesIO()
+    with pd.ExcelWriter(xlsx_buf, engine="openpyxl") as writer:
+        for t_name, entry in state.tables.items():
+            clean_df = strip_audit_column(entry.active_df) if AUDIT_COLUMN in entry.active_df.columns else entry.active_df
+            masked_df = state.mask_vault.mask_dataframe(t_name, clean_df)
+            masked_df.to_excel(writer, sheet_name=t_name[:31], index=False)
+    xlsx_buf.seek(0)
+
+    config_json = _json.dumps(state.mask_vault.export_mask_config(), indent=2)
+    zip_buf = io.BytesIO()
+    with zipfile.ZipFile(zip_buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("masked_workbook.xlsx", xlsx_buf.getvalue())
+        zf.writestr("mask.config.json", config_json)
+    zip_buf.seek(0)
+    return StreamingResponse(
+        iter([zip_buf.getvalue()]),
+        media_type="application/zip",
+        headers={"Content-Disposition": "attachment; filename=datai_airlock_bundle.zip"},
     )
 
 

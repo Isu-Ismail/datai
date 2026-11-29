@@ -9,13 +9,20 @@ import { AiAnalystPanel } from './components/AiAnalystPanel';
 import {
   getDashboardSummary,
   getDashboardCharts,
+  getDashboardFilters,
   resetSession,
   pinWidgetToDashboard,
   generateAiDashboard,
 } from './services/api';
 import { useModal } from './context/ModalContext';
 import { useDataiWebSocket } from './hooks/useDataiWebSocket';
-import type { SummaryResponse, ChartsResponse, McpActivityItem } from './services/api';
+import type {
+  SummaryResponse,
+  ChartsResponse,
+  McpActivityItem,
+  ActiveFilters,
+  DashboardFilterDef,
+} from './services/api';
 
 export function App() {
   const { showAlert } = useModal();
@@ -24,32 +31,67 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [isAiOpen, setIsAiOpen] = useState(true);
   const [mcpActivities, setMcpActivities] = useState<McpActivityItem[]>([]);
+  const [activeFilters, setActiveFilters] = useState<ActiveFilters>({});
+  const [availableFilters, setAvailableFilters] = useState<DashboardFilterDef[]>([]);
+  const [isFiltering, setIsFiltering] = useState(false);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (filtersOverride?: ActiveFilters) => {
+    const effectiveFilters = filtersOverride !== undefined ? filtersOverride : activeFilters;
     try {
-      const summaryResp = await getDashboardSummary();
+      const summaryResp = await getDashboardSummary(effectiveFilters);
       setSummary(summaryResp);
 
       if (summaryResp.has_data) {
-        const chartsResp = await getDashboardCharts();
+        const [chartsResp, filtersResp] = await Promise.all([
+          getDashboardCharts(effectiveFilters),
+          getDashboardFilters(),
+        ]);
         setCharts(chartsResp);
+        setAvailableFilters(filtersResp.filters || []);
       } else {
         setCharts(null);
+        setAvailableFilters([]);
       }
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [activeFilters]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
+  const handleFilterChange = async (column: string, value: string) => {
+    const nextFilters = { ...activeFilters };
+    if (!value || value.trim() === '') {
+      delete nextFilters[column];
+    } else {
+      nextFilters[column] = value;
+    }
+    setActiveFilters(nextFilters);
+    setIsFiltering(true);
+    try {
+      await loadData(nextFilters);
+    } finally {
+      setIsFiltering(false);
+    }
+  };
+
+  const handleClearFilters = async () => {
+    setActiveFilters({});
+    setIsFiltering(true);
+    try {
+      await loadData({});
+    } finally {
+      setIsFiltering(false);
+    }
+  };
+
   // Single application WebSocket for real-time backend & MCP updates
   const { connected: wsConnected } = useDataiWebSocket({
-    onDashboardUpdated: loadData,
+    onDashboardUpdated: () => loadData(),
     onMcpActivity: (activity) => {
       setMcpActivities((prev) => [activity, ...prev].slice(0, 30));
     },
@@ -60,6 +102,8 @@ export function App() {
       await resetSession();
       setSummary({ has_data: false });
       setCharts(null);
+      setActiveFilters({});
+      setAvailableFilters([]);
     } catch (err) {
       console.error('Failed to reset session:', err);
     }
@@ -144,7 +188,12 @@ export function App() {
                       <DashboardView
                         summary={summary}
                         charts={charts}
-                        onRerun={loadData}
+                        availableFilters={availableFilters}
+                        activeFilters={activeFilters}
+                        isFiltering={isFiltering}
+                        onChangeFilter={handleFilterChange}
+                        onClearFilters={handleClearFilters}
+                        onRerun={() => loadData()}
                         onAddWidget={() => showAlert({
                           title: 'Custom Widgets',
                           message: 'To add custom widgets to your dashboard, run any analytical query in the DuckDB Editor or ask the AI Analyst on the right, then click "Pin to dashboard.json"!',
@@ -164,7 +213,12 @@ export function App() {
                       <DashboardView
                         summary={summary}
                         charts={charts}
-                        onRerun={loadData}
+                        availableFilters={availableFilters}
+                        activeFilters={activeFilters}
+                        isFiltering={isFiltering}
+                        onChangeFilter={handleFilterChange}
+                        onClearFilters={handleClearFilters}
+                        onRerun={() => loadData()}
                         onAddWidget={() => showAlert({
                           title: 'Custom Widgets',
                           message: 'To add custom widgets to your dashboard, run any analytical query in the DuckDB Editor or ask the AI Analyst on the right, then click "Pin to dashboard.json"!',

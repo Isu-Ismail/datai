@@ -5,7 +5,7 @@ import {
   ShieldCheck,
   Lightbulb,
   ArrowUpRight,
-  Layers,
+  Download,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -19,6 +19,7 @@ import {
   Treemap,
 } from 'recharts';
 import { extractLabelAndValue } from './Charts';
+import { ChartCardToolbar, InlineWidgetTable, downloadRowsAsCsv } from './ChartCardActions';
 
 const PALETTE = [
   '#2563EB', '#0F172A', '#10B981', '#F59E0B', '#6366F1',
@@ -74,15 +75,27 @@ export const DataTableCard: React.FC<{
           </div>
         </div>
 
-        <div className="relative w-full sm:w-56">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2 pointer-events-none" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter records..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-blue-400"
-          />
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-56">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2 pointer-events-none" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Filter records..."
+              className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-blue-400"
+            />
+          </div>
+          {filtered.length > 0 && (
+            <button
+              type="button"
+              onClick={() => downloadRowsAsCsv(title || 'table_export', filtered)}
+              title="Export filtered table CSV"
+              className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer shrink-0"
+            >
+              <Download className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -283,54 +296,79 @@ export const ProgressBreakdownCard: React.FC<{
   title: string;
   subtitle?: string;
   data?: Array<Record<string, unknown>>;
-}> = ({ title, subtitle = 'progress', data = [] }) => {
+  activeFilterValue?: string;
+  onSelectFilter?: (value: string) => void;
+}> = ({ title, subtitle = 'progress', data = [], activeFilterValue, onSelectFilter }) => {
+  const [viewMode, setViewMode] = useState<'chart' | 'table'>('chart');
   const normalized = data.map((d) => extractLabelAndValue(d));
   const total = normalized.reduce((acc, cur) => acc + cur.value, 0) || 1;
 
   return (
     <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-2xs flex flex-col justify-between min-h-[260px] gap-4">
-      <div>
-        <h2 className="text-sm font-bold text-[#0F172A]">{title}</h2>
-        <p className="text-[11px] text-[#94A3B8]">{subtitle}</p>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="text-sm font-bold text-[#0F172A] truncate">{title}</h2>
+          <p className="text-[11px] text-[#94A3B8] truncate">{subtitle}</p>
+        </div>
+        <ChartCardToolbar viewMode={viewMode} onToggleView={setViewMode} title={title} data={data} />
       </div>
 
-      {/* Segmented Bar */}
-      <div className="w-full h-4 rounded-full overflow-hidden flex bg-slate-100 p-0.5 gap-0.5">
-        {normalized.map((item, idx) => {
-          const pct = (item.value / total) * 100;
-          if (pct <= 0) return null;
-          return (
-            <div
-              key={`${item.label}-${idx}`}
-              style={{ width: `${pct}%`, backgroundColor: PALETTE[idx % PALETTE.length] }}
-              className="h-full first:rounded-l-full last:rounded-r-full transition-all duration-500"
-              title={`${item.label}: ${item.value.toLocaleString()} (${Math.round(pct)}%)`}
-            />
-          );
-        })}
-      </div>
-
-      {/* Breakdown Rows */}
-      <div className="space-y-2.5 flex-1">
-        {normalized.map((item, idx) => {
-          const pct = Math.round((item.value / total) * 100);
-          return (
-            <div key={`${item.label}-${idx}`} className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2 min-w-0">
-                <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: PALETTE[idx % PALETTE.length] }}
+      {viewMode === 'table' ? (
+        <InlineWidgetTable
+          data={data}
+          onRowClick={onSelectFilter ? (r) => onSelectFilter(extractLabelAndValue(r).label) : undefined}
+        />
+      ) : (
+        <>
+          {/* Segmented Bar */}
+          <div className="w-full h-4 rounded-full overflow-hidden flex bg-slate-100 p-0.5 gap-0.5">
+            {normalized.map((item, idx) => {
+              const pct = (item.value / total) * 100;
+              if (pct <= 0) return null;
+              return (
+                <div
+                  key={`${item.label}-${idx}`}
+                  onClick={() => onSelectFilter?.(item.label)}
+                  style={{ width: `${pct}%`, backgroundColor: PALETTE[idx % PALETTE.length] }}
+                  className={`h-full first:rounded-l-full last:rounded-r-full transition-all duration-500 ${
+                    onSelectFilter ? 'cursor-pointer hover:opacity-85' : ''
+                  }`}
+                  title={`${item.label}: ${item.value.toLocaleString()} (${Math.round(pct)}%)`}
                 />
-                <span className="font-semibold text-slate-700 truncate">{item.label}</span>
-              </div>
-              <div className="flex items-center gap-2 shrink-0 font-mono">
-                <span className="text-slate-500">{item.value.toLocaleString()}</span>
-                <span className="font-bold text-slate-900 w-10 text-right">{pct}%</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+              );
+            })}
+          </div>
+
+          {/* Breakdown Rows */}
+          <div className="space-y-2 flex-1">
+            {normalized.map((item, idx) => {
+              const pct = Math.round((item.value / total) * 100);
+              const isSelected = activeFilterValue === item.label;
+              return (
+                <div
+                  key={`${item.label}-${idx}`}
+                  onClick={() => onSelectFilter?.(item.label)}
+                  className={`flex items-center justify-between text-xs py-1 px-1.5 -mx-1.5 rounded-lg transition-colors ${
+                    onSelectFilter ? 'cursor-pointer hover:bg-slate-50' : ''
+                  } ${isSelected ? 'bg-blue-50/70 ring-1 ring-blue-400' : ''}`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: PALETTE[idx % PALETTE.length] }}
+                    />
+                    <span className="font-semibold text-slate-700 truncate">{item.label}</span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0 font-mono">
+                    <span className="text-slate-500">{item.value.toLocaleString()}</span>
+                    <span className="font-bold text-slate-900 w-10 text-right">{pct}%</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 };
@@ -343,6 +381,7 @@ export const StackedBarCard: React.FC<{
   subtitle?: string;
   data?: Array<Record<string, unknown>>;
 }> = ({ title, subtitle = 'stacked_bar', data = [] }) => {
+  const [viewMode, setViewMode] = useState<'chart' | 'table'>('chart');
   const keys = data.length > 0 ? Object.keys(data[0]) : [];
   const categoryKey =
     keys.find((k) => typeof data[0]?.[k] === 'string') || keys[0] || 'category';
@@ -352,43 +391,52 @@ export const StackedBarCard: React.FC<{
 
   return (
     <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-2xs flex flex-col justify-between min-h-[340px]">
-      <div className="mb-2">
-        <h2 className="text-sm font-bold text-[#0F172A] truncate">{title}</h2>
-        <p className="text-[11px] text-[#94A3B8] truncate">{subtitle}</p>
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <div className="min-w-0">
+          <h2 className="text-sm font-bold text-[#0F172A] truncate">{title}</h2>
+          <p className="text-[11px] text-[#94A3B8] truncate">{subtitle}</p>
+        </div>
+        <ChartCardToolbar viewMode={viewMode} onToggleView={setViewMode} title={title} data={data} />
       </div>
 
-      <div className="h-[240px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data.slice(0, 12)} margin={{ top: 10, right: 15, left: 0, bottom: 10 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-            <XAxis
-              dataKey={categoryKey}
-              axisLine={false}
-              tickLine={false}
-              tick={{ fill: '#64748B', fontSize: 11 }}
-            />
-            <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94A3B8', fontSize: 11 }} />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: '#FFFFFF',
-                borderRadius: '8px',
-                border: '1px solid #E2E8F0',
-                fontSize: '12px',
-              }}
-            />
-            <Legend wrapperStyle={{ fontSize: '11px' }} />
-            {seriesKeys.map((sk, idx) => (
-              <Bar
-                key={sk}
-                dataKey={sk}
-                stackId="a"
-                fill={PALETTE[idx % PALETTE.length]}
-                radius={idx === seriesKeys.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]}
+      {viewMode === 'table' ? (
+        <div className="flex-1">
+          <InlineWidgetTable data={data} />
+        </div>
+      ) : (
+        <div className="h-[240px] w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data.slice(0, 12)} margin={{ top: 10, right: 15, left: 0, bottom: 10 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+              <XAxis
+                dataKey={categoryKey}
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: '#64748B', fontSize: 11 }}
               />
-            ))}
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+              <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94A3B8', fontSize: 11 }} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#FFFFFF',
+                  borderRadius: '8px',
+                  border: '1px solid #E2E8F0',
+                  fontSize: '12px',
+                }}
+              />
+              <Legend wrapperStyle={{ fontSize: '11px' }} />
+              {seriesKeys.map((sk, idx) => (
+                <Bar
+                  key={sk}
+                  dataKey={sk}
+                  stackId="a"
+                  fill={PALETTE[idx % PALETTE.length]}
+                  radius={idx === seriesKeys.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]}
+                />
+              ))}
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </div>
   );
 };
@@ -447,6 +495,7 @@ export const TreemapCard: React.FC<{
   subtitle?: string;
   data?: Array<Record<string, unknown>>;
 }> = ({ title, subtitle = 'treemap', data = [] }) => {
+  const [viewMode, setViewMode] = useState<'chart' | 'table'>('chart');
   const treeData = data.slice(0, 15).map((d) => {
     const { label, value } = extractLabelAndValue(d);
     return { name: label, size: Math.max(1, value), value };
@@ -454,34 +503,42 @@ export const TreemapCard: React.FC<{
 
   return (
     <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-2xs flex flex-col justify-between min-h-[340px]">
-      <div className="flex items-center justify-between mb-2">
-        <div>
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <div className="min-w-0">
           <h2 className="text-sm font-bold text-[#0F172A] truncate">{title}</h2>
           <p className="text-[11px] text-[#94A3B8] truncate">{subtitle}</p>
         </div>
-        <Layers className="w-4 h-4 text-slate-400" />
+        <div className="flex items-center gap-2 shrink-0">
+          <ChartCardToolbar viewMode={viewMode} onToggleView={setViewMode} title={title} data={data} />
+        </div>
       </div>
 
-      <div className="h-[240px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <Treemap
-            data={treeData}
-            dataKey="size"
-            nameKey="name"
-            content={<CustomTreemapCell />}
-          >
-            <Tooltip
-              formatter={(val: unknown) => [Number(val).toLocaleString(), 'Count']}
-              contentStyle={{
-                backgroundColor: '#FFFFFF',
-                borderRadius: '8px',
-                border: '1px solid #E2E8F0',
-                fontSize: '12px',
-              }}
-            />
-          </Treemap>
-        </ResponsiveContainer>
-      </div>
+      {viewMode === 'table' ? (
+        <div className="flex-1">
+          <InlineWidgetTable data={data} />
+        </div>
+      ) : (
+        <div className="h-[240px] w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <Treemap
+              data={treeData}
+              dataKey="size"
+              nameKey="name"
+              content={<CustomTreemapCell />}
+            >
+              <Tooltip
+                formatter={(val: unknown) => [Number(val).toLocaleString(), 'Count']}
+                contentStyle={{
+                  backgroundColor: '#FFFFFF',
+                  borderRadius: '8px',
+                  border: '1px solid #E2E8F0',
+                  fontSize: '12px',
+                }}
+              />
+            </Treemap>
+          </ResponsiveContainer>
+        </div>
+      )}
     </div>
   );
 };

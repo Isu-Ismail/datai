@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -6,8 +6,10 @@ import {
   Terminal,
   Download,
   RotateCcw,
+  Shield,
+  ShieldCheck,
 } from 'lucide-react';
-import { getExportUrl } from '../services/api';
+import { getExportUrl, getAirlockStatus, toggleAirlock } from '../services/api';
 
 interface TopNavbarProps {
   fileName?: string | null;
@@ -30,6 +32,22 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 }) => {
   const location = useLocation();
   const currentPath = location.pathname;
+  const [airlockOn, setAirlockOn] = useState(false);
+
+  useEffect(() => {
+    getAirlockStatus()
+      .then((s) => setAirlockOn(Boolean(s.enabled)))
+      .catch(() => {});
+  }, [hasData]);
+
+  const handleToggleAirlock = async () => {
+    try {
+      const next = await toggleAirlock(!airlockOn);
+      setAirlockOn(Boolean(next.enabled));
+    } catch {
+      // ignore if backend not ready
+    }
+  };
 
   const isActive = (path: string) => {
     if (path === '/dashboard' && (currentPath === '/' || currentPath === '/dashboard')) return true;
@@ -44,14 +62,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   return (
     <header className="shrink-0 bg-[#F8F7F4]/95 backdrop-blur-sm border-b border-[#E2E8F0] px-6 py-2.5 transition-all z-20">
       <div className="max-w-[1780px] mx-auto flex items-center justify-between gap-4">
-        {/* Left: Brand Pill & File Badge */}
+        {/* Left: Brand Logo & File Badge */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="bg-[#0F172A] text-white rounded-full px-3.5 py-1.5 flex items-center gap-2 shadow-sm">
-            <span className="font-extrabold text-[15px] tracking-tight text-white flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#00D2FF] to-[#3A7BD5] inline-block animate-pulse"></span>
+          <div className="flex items-center gap-2">
+            <img src="/datai-icon.svg" alt="datai" className="w-7 h-7 shrink-0" />
+            <span className="font-extrabold text-[19px] tracking-tight text-[#0F172A] leading-none">
               datai
             </span>
-            <span className="bg-[#1E293B] text-[#94A3B8] font-semibold text-[10px] px-1.5 py-0.5 rounded-full">
+            <span className="bg-[#E2E8F0] text-[#475569] font-semibold text-[10px] px-2 py-0.5 rounded-full">
               v1.4
             </span>
           </div>
@@ -106,8 +124,23 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           </Link>
         </nav>
 
-        {/* Right: Unified Feeder + Export Pill */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Right: Airlock Toggle + Unified Feeder + Export Pill */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          {hasData && (
+            <button
+              type="button"
+              onClick={handleToggleAirlock}
+              title="Privacy Airlock: Mask PII for AI & MCP agents while keeping local charts real"
+              className={`rounded-full px-3 py-1.5 flex items-center gap-1.5 text-xs font-semibold border transition-colors cursor-pointer shadow-xs ${
+                airlockOn
+                  ? 'bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700'
+                  : 'bg-white text-[#475569] border-[#E2E8F0] hover:bg-slate-50'
+              }`}
+            >
+              {airlockOn ? <ShieldCheck className="w-3.5 h-3.5" /> : <Shield className="w-3.5 h-3.5" />}
+              <span>{airlockOn ? 'Airlock: ON' : 'Airlock: OFF'}</span>
+            </button>
+          )}
           <div className="bg-white border border-[#E2E8F0] rounded-full p-1 pl-3.5 flex items-center gap-2.5 shadow-xs">
             <span className="text-[#64748B] text-xs font-medium">50-row feeder</span>
 
