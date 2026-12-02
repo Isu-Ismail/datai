@@ -11,6 +11,11 @@ import {
   Layers,
   Sparkles,
   School,
+  ArrowUpRight,
+  ArrowDownRight,
+  Package,
+  ShieldCheck,
+  CheckCircle2,
 } from 'lucide-react';
 import type { MetricCardData } from '../services/api';
 
@@ -56,6 +61,15 @@ function getCardIcon(icon?: string, id: string = '', isQuar: boolean = false) {
   }
   if (lowerIcon === 'trending' || lowerIcon === 'growth') {
     return <TrendingUp className="w-3.5 h-3.5 text-blue-600" />;
+  }
+  if (lowerIcon === 'package' || lowerIcon === 'product' || lowerId.includes('product') || lowerId.includes('catalog')) {
+    return <Package className="w-3.5 h-3.5 text-blue-600" />;
+  }
+  if (lowerIcon === 'shield' || lowerIcon === 'security' || lowerId.includes('compliance')) {
+    return <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />;
+  }
+  if (lowerIcon === 'check' || lowerId.includes('valid') || lowerId.includes('active')) {
+    return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />;
   }
   if (lowerId.includes('pin') || lowerId.includes('ai')) {
     return <Sparkles className="w-3.5 h-3.5 text-indigo-500" />;
@@ -113,11 +127,21 @@ export const KpiCards: React.FC<KpiCardsProps> = ({ metrics = [] }) => {
                 <span className="bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] font-bold text-[10px] px-1.5 py-0.5 rounded-full shrink-0">
                   Flag 0
                 </span>
-              ) : card.delta ? (
-                <span className="bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] font-bold text-[10px] px-1.5 py-0.5 rounded-full shrink-0">
-                  {card.delta}
-                </span>
-              ) : null}
+              ) : card.delta ? (() => {
+                const isDown = card.delta.trim().startsWith('-') || card.delta.includes('▼');
+                return (
+                  <span
+                    className={`inline-flex items-center gap-0.5 font-bold text-[10px] px-1.5 py-0.5 rounded-full shrink-0 border ${
+                      isDown
+                        ? 'bg-rose-50 border-rose-200 text-rose-700'
+                        : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#059669]'
+                    }`}
+                  >
+                    {isDown ? <ArrowDownRight className="w-3 h-3" /> : <ArrowUpRight className="w-3 h-3" />}
+                    <span>{card.delta.replace(/^[▲▼]\s*/, '')}</span>
+                  </span>
+                );
+              })() : null}
             </div>
 
             <div className="text-2xl font-extrabold text-[#0F172A] tracking-tight mb-1">

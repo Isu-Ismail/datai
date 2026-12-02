@@ -8,6 +8,10 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  build: {
+    outDir: '../static',
+    emptyOutDir: true,
+  },
   server: {
     port: 5173,
     proxy: {

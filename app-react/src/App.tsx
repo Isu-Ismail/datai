@@ -5,8 +5,12 @@ import { EmptyStateUpload } from './components/EmptyStateUpload';
 import { DashboardView } from './views/DashboardView';
 import { DataView } from './views/DataView';
 import { EditorView } from './views/EditorView';
+import { ScratchpadView } from './views/ScratchpadView';
+import { SettingsView } from './views/settings/SettingsView';
 import { AiAnalystPanel } from './components/AiAnalystPanel';
+import { LoginScreen } from './components/LoginScreen';
 import {
+  getAuthStatus,
   getDashboardSummary,
   getDashboardCharts,
   getDashboardFilters,
@@ -17,6 +21,7 @@ import {
 import { useModal } from './context/ModalContext';
 import { useDataiWebSocket } from './hooks/useDataiWebSocket';
 import type {
+  AuthUser,
   SummaryResponse,
   ChartsResponse,
   McpActivityItem,
@@ -26,14 +31,28 @@ import type {
 
 export function App() {
   const { showAlert } = useModal();
+  const [authChecked, setAuthChecked] = useState(false);
+  const [requireLogin, setRequireLogin] = useState(true);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [summary, setSummary] = useState<SummaryResponse | null>(null);
   const [charts, setCharts] = useState<ChartsResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isAiOpen, setIsAiOpen] = useState(true);
+  const [isAiOpen, setIsAiOpen] = useState<boolean>(() => {
+    const saved = sessionStorage.getItem('datai_ai_dock_open');
+    return saved === null ? true : saved === 'true';
+  });
   const [mcpActivities, setMcpActivities] = useState<McpActivityItem[]>([]);
-  const [activeFilters, setActiveFilters] = useState<ActiveFilters>({});
+  const [activeFilters, setActiveFilters] = useState<ActiveFilters>(() => {
+    try {
+      const raw = sessionStorage.getItem('datai_active_filters');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
   const [availableFilters, setAvailableFilters] = useState<DashboardFilterDef[]>([]);
   const [isFiltering, setIsFiltering] = useState(false);
+  const [refreshNonce, setRefreshNonce] = useState(0);
 
   const loadData = useCallback(async (filtersOverride?: ActiveFilters) => {
     const effectiveFilters = filtersOverride !== undefined ? filtersOverride : activeFilters;
@@ -59,9 +78,34 @@ export function App() {
     }
   }, [activeFilters]);
 
+  const isAuthorized = authChecked && (!requireLogin || (authUser !== null && !authUser.must_change_password));
+
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    let active = true;
+    getAuthStatus()
+      .then((res) => {
+        if (!active) return;
+        setRequireLogin(Boolean(res.require_login ?? res.auth_enabled));
+        setAuthUser(res.user);
+      })
+      .catch(() => {
+        if (!active) return;
+        setRequireLogin(true);
+        setAuthUser(null);
+      })
+      .finally(() => {
+        if (active) setAuthChecked(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isAuthorized) {
+      loadData();
+    }
+  }, [isAuthorized, loadData]);
 
   const handleFilterChange = async (column: string, value: string) => {
     const nextFilters = { ...activeFilters };
@@ -71,6 +115,7 @@ export function App() {
       nextFilters[column] = value;
     }
     setActiveFilters(nextFilters);
+    sessionStorage.setItem('datai_active_filters', JSON.stringify(nextFilters));
     setIsFiltering(true);
     try {
       await loadData(nextFilters);
@@ -81,6 +126,7 @@ export function App() {
 
   const handleClearFilters = async () => {
     setActiveFilters({});
+    sessionStorage.removeItem('datai_active_filters');
     setIsFiltering(true);
     try {
       await loadData({});
@@ -91,6 +137,7 @@ export function App() {
 
   // Single application WebSocket for real-time backend & MCP updates
   const { connected: wsConnected } = useDataiWebSocket({
+    enabled: isAuthorized,
     onDashboardUpdated: () => loadData(),
     onMcpActivity: (activity) => {
       setMcpActivities((prev) => [activity, ...prev].slice(0, 30));
@@ -114,7 +161,11 @@ export function App() {
   };
 
   const handleToggleAi = () => {
-    setIsAiOpen((prev) => !prev);
+    setIsAiOpen((prev) => {
+      const next = !prev;
+      sessionStorage.setItem('datai_ai_dock_open', String(next));
+      return next;
+    });
   };
 
   const handlePinWidget = async (sql: string, title: string, insight?: string) => {
@@ -155,6 +206,27 @@ export function App() {
     }
   };
 
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen w-screen bg-[#F8F7F4] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+          <p className="text-xs font-medium text-slate-500">Checking session...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (requireLogin && (!authUser || authUser.must_change_password)) {
+    return (
+      <LoginScreen
+        initialUser={authUser}
+        onAuthenticated={(user) => setAuthUser(user)}
+        onLoggedOut={() => setAuthUser(null)}
+      />
+    );
+  }
+
   return (
     <HashRouter>
       <div className="h-screen w-screen overflow-hidden bg-[#F8F7F4] text-[#0F172A] flex flex-col font-sans antialiased selection:bg-blue-100">
@@ -168,6 +240,10 @@ export function App() {
           isAiOpen={isAiOpen}
           onToggleAi={handleToggleAi}
           onReset={handleReset}
+          onRefreshData={async () => {
+            setRefreshNonce((n) => n + 1);
+            await loadData();
+          }}
         />
 
         {/* Main Application Viewport: Zero page scroll; left canvas scrolls independently */}
@@ -241,6 +317,8 @@ export function App() {
                 />
                 <Route path="/schema" element={<DataView onRefreshData={loadData} />} />
                 <Route path="/editor" element={<EditorView />} />
+                <Route path="/scratchpad" element={<ScratchpadView refreshNonce={refreshNonce} />} />
+                <Route path="/settings" element={<SettingsView />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             )}

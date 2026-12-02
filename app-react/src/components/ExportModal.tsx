@@ -13,6 +13,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ tables, onClose, onErr
   const [selected, setSelected] = useState<string[]>(() => tables.map((t) => t.table_name));
   const [scope, setScope] = useState<'clean' | 'all' | 'raw'>('clean');
   const [format, setFormat] = useState<'xlsx' | 'separate'>('xlsx');
+  const [embedImages, setEmbedImages] = useState(true);
   const [exporting, setExporting] = useState(false);
 
   const allSelected = selected.length === tables.length && tables.length > 0;
@@ -35,6 +36,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ tables, onClose, onErr
         tables: selected,
         scope,
         format,
+        embed_images: format === 'xlsx' ? embedImages : false,
       });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -185,6 +187,17 @@ export const ExportModal: React.FC<ExportModalProps> = ({ tables, onClose, onErr
                 </div>
               </button>
             </div>
+            {format === 'xlsx' && (
+              <label className="mt-2.5 inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={embedImages}
+                  onChange={(e) => setEmbedImages(e.target.checked)}
+                  className="rounded border-slate-300 text-blue-600"
+                />
+                <span>Embed extracted images directly into Excel cells</span>
+              </label>
+            )}
           </div>
         </div>
 

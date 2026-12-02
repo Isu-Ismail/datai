@@ -5,10 +5,12 @@ Manages high-performance in-memory DuckDB analytical sessions, zero-copy
 DataFrame registration, multi-chunk table creation, and schema introspection.
 """
 
+from contextvars import ContextVar
 from typing import Any, Dict, List, Optional
 import duckdb
 import pandas as pd
 
+from engine.context_proxy import ContextProxy
 from engine.registry import registry
 from engine.sanitizer.validator import AUDIT_COLUMN
 
@@ -18,16 +20,22 @@ class DuckDBSessionManager:
 
     def __init__(self) -> None:
         self._conn: Optional[duckdb.DuckDBPyConnection] = None
-        self._init_connection()
+        self._db_path: str = ":memory:"
+        self._init_connection(":memory:")
 
-    def _init_connection(self) -> None:
-        """Initialize or re-initialize an in-memory DuckDB instance."""
+    def _init_connection(self, db_path: str = ":memory:") -> None:
+        """Initialize or re-initialize a DuckDB instance (`:memory:` or file `.db`)."""
         if self._conn is not None:
             try:
                 self._conn.close()
             except Exception:
                 pass
-        self._conn = duckdb.connect(database=":memory:")
+        self._db_path = db_path
+        self._conn = duckdb.connect(database=db_path)
+
+    def switch_database(self, db_path: str = ":memory:") -> None:
+        """Switches the active DuckDB connection to `:memory:` or a persistent `.db` file."""
+        self._init_connection(db_path)
 
     @property
     def conn(self) -> duckdb.DuckDBPyConnection:
@@ -116,8 +124,10 @@ class DuckDBSessionManager:
         self._init_connection()
 
 
-# Global Singleton Session Instance
-duckdb_session = DuckDBSessionManager()
+# Default Singleton Session + ContextVar Proxy for multi-user isolation
+_default_duckdb_session = DuckDBSessionManager()
+_duckdb_ctx_var: ContextVar[Optional[DuckDBSessionManager]] = ContextVar("datai_duckdb_session", default=None)
+duckdb_session: DuckDBSessionManager = ContextProxy(lambda: _duckdb_ctx_var.get() or _default_duckdb_session)  # type: ignore[assignment]
 
 
 # Tool Registry Integrations

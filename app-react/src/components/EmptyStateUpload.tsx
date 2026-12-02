@@ -9,7 +9,6 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import {
-  uploadSpreadsheet,
   inspectSpreadsheet,
   getStagedSheet,
   confirmStagedUpload,
@@ -26,7 +25,6 @@ interface EmptyStateUploadProps {
 
 export const EmptyStateUpload: React.FC<EmptyStateUploadProps> = ({ onDataLoaded }) => {
   const [isDragging, setIsDragging] = useState(false);
-  const [headerOffset, setHeaderOffset] = useState<number>(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [jsonNotice, setJsonNotice] = useState<string | null>(null);
@@ -39,22 +37,17 @@ export const EmptyStateUpload: React.FC<EmptyStateUploadProps> = ({ onDataLoaded
     setLoading(true);
     setError(null);
     try {
-      if (headerOffset === 0) {
-        const inspection = await inspectSpreadsheet(file, 'replace');
-        if (inspection.is_messy_or_matrix || inspection.sheets.length > 1) {
-          setPendingInspection(inspection);
-          return;
-        }
-        await confirmStagedUpload({
-          staging_id: inspection.staging_id,
-          strategy: 'raw',
-          mode: 'replace',
-        });
-        onDataLoaded();
-      } else {
-        await uploadSpreadsheet(file, headerOffset);
-        onDataLoaded();
+      const inspection = await inspectSpreadsheet(file, 'replace');
+      if (inspection.is_messy_or_matrix || inspection.sheets.length > 1) {
+        setPendingInspection(inspection);
+        return;
       }
+      await confirmStagedUpload({
+        staging_id: inspection.staging_id,
+        strategy: 'raw',
+        mode: 'replace',
+      });
+      onDataLoaded();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Upload failed');
     } finally {
@@ -184,23 +177,6 @@ export const EmptyStateUpload: React.FC<EmptyStateUploadProps> = ({ onDataLoaded
             {loading ? 'Processing dataset...' : 'Click to browse or drop file here'}
           </p>
           <p className="text-xs text-slate-400">Supports .CSV, .XLSX, .XLS up to 200MB</p>
-        </div>
-
-        {/* Offset configuration */}
-        <div className="flex items-center gap-3 mt-5 text-xs text-slate-600 bg-slate-100/70 px-4 py-2 rounded-lg border border-slate-200">
-          <label htmlFor="header-offset" className="font-medium text-slate-700">
-            Header Row Offset:
-          </label>
-          <input
-            id="header-offset"
-            type="number"
-            min={0}
-            max={50}
-            value={headerOffset}
-            onChange={(e) => setHeaderOffset(Math.max(0, parseInt(e.target.value) || 0))}
-            className="w-16 px-2 py-1 bg-white border border-slate-300 rounded text-center text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
-          />
-          <span className="text-slate-400">Auto-detected if 0</span>
         </div>
 
         {/* Error notification */}

@@ -8,6 +8,7 @@ keyed by semantic domain, plus zero-copy DuckDB masked view generation.
 from dataclasses import dataclass, field
 import hashlib
 import hmac
+import math
 import re
 import secrets
 from typing import Any, Dict, List, Optional
@@ -41,6 +42,21 @@ class MaskVault:
     domain_counters: Dict[str, int] = field(default_factory=dict)
     date_shifts: Dict[str, int] = field(default_factory=dict)
     table_rules: Dict[str, Dict[str, ColumnMaskRule]] = field(default_factory=dict)
+    money_scale: float = 1.0
+
+    def set_money_scale(self, scale: float) -> float:
+        if not math.isfinite(scale) or scale <= 0:
+            raise ValueError("Money scale factor k must be a finite positive number (> 0).")
+        self.money_scale = float(scale)
+        return self.money_scale
+
+    def get_money_columns(self) -> set[str]:
+        cols: set[str] = set()
+        for t_rules in self.table_rules.values():
+            for col, rule in t_rules.items():
+                if rule.strategy == "money":
+                    cols.add(col.lower())
+        return cols
 
     def _hmac_bytes(self, domain: str, value: str) -> bytes:
         msg = f"{domain}:{value}".encode("utf-8", errors="replace")
@@ -112,6 +128,12 @@ class MaskVault:
     def mask_value(self, raw_val: Any, strategy: MaskStrategy, domain: str) -> Any:
         if raw_val is None or pd.isna(raw_val) or strategy == "none":
             return raw_val
+
+        if strategy == "money":
+            try:
+                return round(float(raw_val) * self.money_scale, 6)
+            except (TypeError, ValueError):
+                return raw_val
 
         if strategy == "date_shift":
             shift = self.get_date_shift_days(domain)
@@ -194,7 +216,7 @@ class MaskVault:
         """
         rules = self.profile_table(table_name, df)
         for col, rule in rules.items():
-            if col not in df.columns or rule.strategy == "none":
+            if col not in df.columns or rule.strategy in ("none", "money"):
                 continue
             uniques = pd.unique(df[col].dropna())
             for val in uniques:
@@ -210,7 +232,10 @@ class MaskVault:
         for col, rule in rules.items():
             if col not in masked_df.columns or rule.strategy == "none":
                 continue
-            if rule.strategy == "date_shift":
+            if rule.strategy == "money":
+                num_col = pd.to_numeric(masked_df[col], errors="coerce")
+                masked_df[col] = (num_col * self.money_scale).round(6)
+            elif rule.strategy == "date_shift":
                 shift = self.get_date_shift_days(rule.domain)
                 parsed = pd.to_datetime(masked_df[col], errors="coerce")
                 shifted = parsed + pd.Timedelta(days=shift)
@@ -255,6 +280,12 @@ class MaskVault:
             rule = rules.get(col)
             if not rule or rule.strategy == "none":
                 select_exprs.append(f"t.{q_col}")
+                continue
+
+            if rule.strategy == "money":
+                select_exprs.append(
+                    f"ROUND(TRY_CAST(t.{q_col} AS DOUBLE) * {self.money_scale}, 6) AS {q_col}"
+                )
                 continue
 
             if rule.strategy == "date_shift":
@@ -310,6 +341,7 @@ class MaskVault:
         """Builds a portable `mask.config.json` payload."""
         return {
             "version": "1.0",
+            "money_scale": self.money_scale,
             "date_shifts": dict(self.date_shifts),
             "tables": {
                 tbl: {col: rule.to_dict() for col, rule in cols.items()}

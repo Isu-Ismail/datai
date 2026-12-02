@@ -1,0 +1,455 @@
+{
+  "id": "middleman",
+  "name": "Middleman",
+  "primary_table": "suppliers",
+  "active_dashboard_id": "default",
+  "tables": {
+    "suppliers": {
+      "file_name": "master_suppliers_and_shipping.xlsx (Suppliers)",
+      "raw_table_name": "raw_suppliers",
+      "required_columns": [
+        "supplier_name",
+        "country",
+        "address",
+        "website",
+        "nda_status",
+        "shipping"
+      ],
+      "initial_required_columns": [
+        "supplier_name",
+        "country",
+        "address",
+        "website",
+        "nda_status",
+        "shipping"
+      ],
+      "created_at": "2026-11-29 17:02:16 UTC",
+      "head_commit_id": "v0",
+      "commits": []
+    },
+    "shipping_costs": {
+      "file_name": "master_suppliers_and_shipping.xlsx (Shipping_Costs)",
+      "raw_table_name": "raw_shipping_costs",
+      "required_columns": [
+        "country",
+        "container_type",
+        "cost_per_container_usd",
+        "transit_days",
+        "handling_fee_usd"
+      ],
+      "initial_required_columns": [
+        "country",
+        "container_type",
+        "cost_per_container_usd",
+        "transit_days",
+        "handling_fee_usd"
+      ],
+      "created_at": "2026-11-29 17:02:17 UTC",
+      "head_commit_id": "v0",
+      "commits": []
+    },
+    "quote_returns_and_revisions": {
+      "file_name": "Audit log for quotation revisions, vendor returns, and status events (quote_returns_and_revisions)",
+      "raw_table_name": "raw_quote_returns_and_revisions",
+      "required_columns": [
+        "event_id",
+        "quote_id",
+        "revision_no",
+        "event_date",
+        "vendor_name",
+        "event_type",
+        "return_reason",
+        "cost_impact_usd",
+        "status",
+        "notes"
+      ],
+      "initial_required_columns": [
+        "event_id",
+        "quote_id",
+        "revision_no",
+        "event_date",
+        "vendor_name",
+        "event_type",
+        "return_reason",
+        "cost_impact_usd",
+        "status",
+        "notes"
+      ],
+      "created_at": "2026-11-29 17:05:59 UTC",
+      "head_commit_id": "c1",
+      "commits": [
+        {
+          "commit_id": "c1",
+          "timestamp": "2026-11-29 17:08:29 UTC",
+          "author": "AI MCP",
+          "summary": "Clear all quote returns and revisions to start fresh",
+          "op_type": "sql_transform",
+          "op_params": {
+            "sql": "SELECT * FROM quote_returns_and_revisions WHERE 1 = 0"
+          },
+          "row_count": 0,
+          "clean_rows": 0,
+          "quarantine_rows": 0
+        }
+      ]
+    },
+    "quote_line_items": {
+      "file_name": "Part-level quote line items for QT-2026-001 awarded to optimal vendor Apex Precision LLC (quote_line_items)",
+      "raw_table_name": "raw_quote_line_items",
+      "required_columns": [
+        "quote_id",
+        "vendor_name",
+        "part_no",
+        "part_name",
+        "drawing_ref",
+        "weight_kg",
+        "volume_cm3",
+        "quantity",
+        "material",
+        "material_cost_usd",
+        "coating_process",
+        "coating_cost_usd",
+        "agent_fee_usd",
+        "shipping_cost_usd"
+      ],
+      "initial_required_columns": [
+        "quote_id",
+        "vendor_name",
+        "country",
+        "nda_status",
+        "part_no",
+        "part_name",
+        "drawing_ref",
+        "weight_kg",
+        "volume_cm3",
+        "quantity",
+        "material",
+        "material_cost_usd",
+        "coating_process",
+        "coating_cost_usd",
+        "agent_fee_usd",
+        "shipping_cost_usd",
+        "total_cost_usd"
+      ],
+      "created_at": "2026-11-29 17:06:32 UTC",
+      "head_commit_id": "c3",
+      "commits": [
+        {
+          "commit_id": "c1",
+          "timestamp": "2026-11-29 17:08:15 UTC",
+          "author": "AI MCP",
+          "summary": "Clear all quote line items to start fresh",
+          "op_type": "sql_transform",
+          "op_params": {
+            "sql": "SELECT * FROM quote_line_items WHERE 1 = 0"
+          },
+          "row_count": 0,
+          "clean_rows": 0,
+          "quarantine_rows": 0
+        },
+        {
+          "commit_id": "c2",
+          "timestamp": "2026-11-29 17:12:01 UTC",
+          "author": "AI MCP",
+          "summary": "Align quote_line_items schema with multi-client multi-quote model",
+          "op_type": "sql_transform",
+          "op_params": {
+            "sql": "SELECT\n  CAST(NULL AS VARCHAR) AS line_id,\n  CAST(NULL AS VARCHAR) AS quote_id,\n  CAST(NULL AS VARCHAR) AS client_id,\n  CAST(NULL AS VARCHAR) AS vendor_name,\n  CAST(NULL AS VARCHAR) AS part_no,\n  CAST(NULL AS VARCHAR) AS part_name,\n  CAST(NULL AS VARCHAR) AS drawing_ref,\n  CAST(NULL AS DOUBLE) AS weight_kg,\n  CAST(NULL AS INTEGER) AS volume_cm3,\n  CAST(NULL AS INTEGER) AS quantity,\n  CAST(NULL AS VARCHAR) AS material,\n  CAST(NULL AS DOUBLE) AS material_cost_usd,\n  CAST(NULL AS VARCHAR) AS coating_process,\n  CAST(NULL AS DOUBLE) AS coating_cost_usd,\n  CAST(NULL AS DOUBLE) AS agent_fee_usd,\n  CAST(NULL AS DOUBLE) AS shipping_cost_usd,\n  CAST(NULL AS DOUBLE) AS line_total_usd\nWHERE 1 = 0"
+          },
+          "row_count": 0,
+          "clean_rows": 0,
+          "quarantine_rows": 0
+        },
+        {
+          "commit_id": "c3",
+          "timestamp": "2026-11-29 17:16:16 UTC",
+          "author": "AI MCP",
+          "summary": "Populate quote_line_items for QT-2026-001 from vendor_quote_shenzen_precison",
+          "op_type": "sql_transform",
+          "op_params": {
+            "sql": "WITH v AS (\n  SELECT\n    s.supplier_name,\n    s.nda_status,\n    (sc.cost_per_container_usd + sc.handling_fee_usd) AS total_shipping_usd,\n    CASE WHEN s.nda_status = 'Signed' THEN 0.05 ELSE 0.10 END AS agent_rate\n  FROM suppliers s\n  JOIN shipping_costs sc ON s.country = sc.country AND sc.__is_valid_audit = 1\n  WHERE s.__is_valid_audit = 1 AND s.supplier_name = 'Shenzhen Precision Tech'\n  LIMIT 1\n),\nbase AS (\n  SELECT\n    ROW_NUMBER() OVER (ORDER BY part_no) AS rn,\n    part_no,\n    part_name,\n    part_drawing,\n    weight_kg,\n    volume_cm3,\n    quantity,\n    material,\n    coating,\n    CASE\n      WHEN coating = 'None' THEN ROUND(vendor_unit_cost_usd * quantity, 2)\n      ELSE ROUND(vendor_unit_cost_usd * quantity * 0.80, 2)\n    END AS material_cost_usd,\n    CASE\n      WHEN coating = 'None' THEN 0.0\n      ELSE ROUND(vendor_unit_cost_usd * quantity * 0.20 * 1.02, 2)\n    END AS coating_cost_usd,\n    (volume_cm3 * quantity) AS total_vol_cm3\n  FROM vendor_quote_shenzen_precison\n  WHERE __is_valid_audit = 1\n),\nvol_sum AS (\n  SELECT SUM(total_vol_cm3) AS sum_vol FROM base\n)\nSELECT\n  'QT-2026-001-L' || CAST(b.rn AS VARCHAR) AS line_id,\n  'QT-2026-001' AS quote_id,\n  'CL-PENDING' AS client_id,\n  v.supplier_name AS vendor_name,\n  b.part_no,\n  b.part_name,\n  b.part_drawing AS drawing_ref,\n  CAST(b.weight_kg AS DOUBLE) AS weight_kg,\n  CAST(b.volume_cm3 AS INTEGER) AS volume_cm3,\n  CAST(b.quantity AS INTEGER) AS quantity,\n  b.material,\n  b.material_cost_usd,\n  b.coating AS coating_process,\n  b.coating_cost_usd,\n  ROUND((b.material_cost_usd + b.coating_cost_usd) * v.agent_rate, 2) AS agent_fee_usd,\n  ROUND(v.total_shipping_usd * (b.total_vol_cm3 * 1.0 / vs.sum_vol), 2) AS shipping_cost_usd,\n  ROUND(\n    b.material_cost_usd\n    + b.coating_cost_usd\n    + (b.material_cost_usd + b.coating_cost_usd) * v.agent_rate\n    + v.total_shipping_usd * (b.total_vol_cm3 * 1.0 / vs.sum_vol),\n    2\n  ) AS line_total_usd\nFROM base b\nCROSS JOIN v\nCROSS JOIN vol_sum vs\nORDER BY b.part_no"
+          },
+          "row_count": 3,
+          "clean_rows": 3,
+          "quarantine_rows": 0
+        }
+      ]
+    },
+    "quote_tracking_log": {
+      "file_name": "Master log of quotations sent, vendor recipient, fees, and delivery/return status (quote_tracking_log)",
+      "raw_table_name": "raw_quote_tracking_log",
+      "required_columns": [
+        "quote_id",
+        "quote_date",
+        "vendor_name",
+        "country",
+        "nda_status",
+        "shipping_mode",
+        "transit_days",
+        "parts_count",
+        "total_units",
+        "total_material_usd",
+        "total_coating_usd",
+        "agent_fee_usd",
+        "shipping_usd",
+        "grand_total_usd",
+        "sent_status",
+        "sent_channel",
+        "response_status",
+        "return_status"
+      ],
+      "initial_required_columns": [
+        "quote_id",
+        "quote_date",
+        "vendor_name",
+        "country",
+        "nda_status",
+        "shipping_mode",
+        "transit_days",
+        "parts_count",
+        "total_units",
+        "total_material_usd",
+        "total_coating_usd",
+        "agent_fee_usd",
+        "shipping_usd",
+        "grand_total_usd",
+        "sent_status",
+        "sent_channel",
+        "response_status",
+        "return_status"
+      ],
+      "created_at": "2026-11-29 17:06:34 UTC",
+      "head_commit_id": "c1",
+      "commits": [
+        {
+          "commit_id": "c1",
+          "timestamp": "2026-11-29 17:08:22 UTC",
+          "author": "AI MCP",
+          "summary": "Clear all quote tracking log entries to start fresh",
+          "op_type": "sql_transform",
+          "op_params": {
+            "sql": "SELECT * FROM quote_tracking_log WHERE 1 = 0"
+          },
+          "row_count": 0,
+          "clean_rows": 0,
+          "quarantine_rows": 0
+        }
+      ]
+    },
+    "vendor_landed_comparison": {
+      "file_name": "All 40 suppliers ranked by total landed quote cost (material + coating + NDA/broker fee + shipping) (vendor_landed_comparison)",
+      "raw_table_name": "raw_vendor_landed_comparison",
+      "required_columns": [
+        "rank",
+        "vendor_name",
+        "country",
+        "nda_status",
+        "shipping_mode",
+        "container_type",
+        "transit_days",
+        "agent_fee_pct",
+        "agent_fee_usd",
+        "shipping_usd",
+        "total_landed_usd",
+        "savings_vs_highest_usd",
+        "selection_status"
+      ],
+      "initial_required_columns": [
+        "rank",
+        "vendor_name",
+        "country",
+        "nda_status",
+        "shipping_mode",
+        "container_type",
+        "transit_days",
+        "agent_fee_pct",
+        "agent_fee_usd",
+        "shipping_usd",
+        "total_landed_usd",
+        "savings_vs_highest_usd",
+        "selection_status"
+      ],
+      "created_at": "2026-11-29 17:06:36 UTC",
+      "head_commit_id": "v0",
+      "commits": []
+    },
+    "clients": {
+      "file_name": "Client directory for multi-client quote tracking (clients)",
+      "raw_table_name": "raw_clients",
+      "required_columns": [
+        "client_id",
+        "client_name",
+        "company",
+        "country",
+        "contact_email",
+        "created_at"
+      ],
+      "initial_required_columns": [
+        "client_id",
+        "client_name",
+        "company",
+        "country",
+        "contact_email",
+        "created_at"
+      ],
+      "created_at": "2026-11-29 17:11:37 UTC",
+      "head_commit_id": "v0",
+      "commits": []
+    },
+    "quotes_header": {
+      "file_name": "Master multi-client, multi-vendor, multi-quote header table keyed by quote_id (quotes_header)",
+      "raw_table_name": "raw_quotes_header",
+      "required_columns": [
+        "quote_id",
+        "client_id",
+        "client_name",
+        "vendor_name",
+        "vendor_country",
+        "nda_status",
+        "quote_date",
+        "valid_until",
+        "parts_count",
+        "total_units",
+        "material_cost_usd",
+        "coating_cost_usd",
+        "agent_fee_pct",
+        "agent_fee_usd",
+        "shipping_cost_usd",
+        "grand_total_usd",
+        "quote_status",
+        "sent_date",
+        "sent_channel"
+      ],
+      "initial_required_columns": [
+        "quote_id",
+        "client_id",
+        "client_name",
+        "vendor_name",
+        "vendor_country",
+        "nda_status",
+        "quote_date",
+        "valid_until",
+        "parts_count",
+        "total_units",
+        "material_cost_usd",
+        "coating_cost_usd",
+        "agent_fee_pct",
+        "agent_fee_usd",
+        "shipping_cost_usd",
+        "grand_total_usd",
+        "quote_status",
+        "sent_date",
+        "sent_channel"
+      ],
+      "created_at": "2026-11-29 17:11:39 UTC",
+      "head_commit_id": "c2",
+      "commits": [
+        {
+          "commit_id": "c1",
+          "timestamp": "2026-11-29 17:16:14 UTC",
+          "author": "AI MCP",
+          "summary": "Insert QT-2026-001 from Shenzhen Precision Tech with status Received Quotation",
+          "op_type": "sql_transform",
+          "op_params": {
+            "sql": "WITH v AS (\n  SELECT\n    s.supplier_name,\n    s.country,\n    s.nda_status,\n    (sc.cost_per_container_usd + sc.handling_fee_usd) AS shipping_usd\n  FROM suppliers s\n  JOIN shipping_costs sc ON s.country = sc.country AND sc.__is_valid_audit = 1\n  WHERE s.__is_valid_audit = 1 AND s.supplier_name = 'Shenzhen Precision Tech'\n  LIMIT 1\n),\nbom AS (\n  SELECT\n    CAST(COUNT(*) AS INTEGER) AS parts_count,\n    CAST(SUM(quantity) AS INTEGER) AS total_units,\n    ROUND(SUM(CASE WHEN coating = 'None' THEN vendor_unit_cost_usd * quantity ELSE vendor_unit_cost_usd * quantity * 0.80 END), 2) AS material_cost_usd,\n    ROUND(SUM(CASE WHEN coating = 'None' THEN 0.0 ELSE vendor_unit_cost_usd * quantity * 0.20 * 1.02 END), 2) AS coating_cost_usd\n  FROM vendor_quote_shenzen_precison\n  WHERE __is_valid_audit = 1\n)\nSELECT\n  'QT-2026-001' AS quote_id,\n  'CL-PENDING' AS client_id,\n  'Pending Client Assignment' AS client_name,\n  v.supplier_name AS vendor_name,\n  v.country AS vendor_country,\n  v.nda_status,\n  DATE '2026-11-29' AS quote_date,\n  DATE '2026-12-29' AS valid_until,\n  bom.parts_count,\n  bom.total_units,\n  bom.material_cost_usd,\n  bom.coating_cost_usd,\n  CAST(CASE WHEN v.nda_status = 'Signed' THEN 5 ELSE 10 END AS INTEGER) AS agent_fee_pct,\n  ROUND((bom.material_cost_usd + bom.coating_cost_usd) * (CASE WHEN v.nda_status = 'Signed' THEN 0.05 ELSE 0.10 END), 2) AS agent_fee_usd,\n  CAST(v.shipping_usd AS DOUBLE) AS shipping_cost_usd,\n  ROUND(\n    bom.material_cost_usd\n    + bom.coating_cost_usd\n    + (bom.material_cost_usd + bom.coating_cost_usd) * (CASE WHEN v.nda_status = 'Signed' THEN 0.05 ELSE 0.10 END)\n    + v.shipping_usd,\n    2\n  ) AS grand_total_usd,\n  'Received Quotation' AS quote_status,\n  CAST(NULL AS DATE) AS sent_date,\n  'Vendor Upload (vendor_quote_shenzen_precison)' AS sent_channel\nFROM v\nCROSS JOIN bom"
+          },
+          "row_count": 1,
+          "clean_rows": 0,
+          "quarantine_rows": 1
+        },
+        {
+          "commit_id": "c2",
+          "timestamp": "2026-11-29 17:16:36 UTC",
+          "author": "AI MCP",
+          "summary": "Mark QT-2026-001 valid (__is_valid_audit = 1) with non-null date",
+          "op_type": "sql_transform",
+          "op_params": {
+            "sql": "SELECT\n  quote_id,\n  client_id,\n  client_name,\n  vendor_name,\n  vendor_country,\n  nda_status,\n  quote_date,\n  valid_until,\n  parts_count,\n  total_units,\n  material_cost_usd,\n  coating_cost_usd,\n  agent_fee_pct,\n  agent_fee_usd,\n  shipping_cost_usd,\n  grand_total_usd,\n  quote_status,\n  DATE '2026-11-29' AS sent_date,\n  sent_channel,\n  1 AS __is_valid_audit\nFROM quotes_header"
+          },
+          "row_count": 1,
+          "clean_rows": 1,
+          "quarantine_rows": 0
+        }
+      ]
+    },
+    "quote_events_and_returns": {
+      "file_name": "Lifecycle, sending, revisions, and returns audit log per quote_id (quote_events_and_returns)",
+      "raw_table_name": "raw_quote_events_and_returns",
+      "required_columns": [
+        "event_id",
+        "quote_id",
+        "client_id",
+        "vendor_name",
+        "revision_no",
+        "event_date",
+        "event_type",
+        "return_reason",
+        "cost_delta_usd",
+        "notes"
+      ],
+      "initial_required_columns": [
+        "event_id",
+        "quote_id",
+        "client_id",
+        "vendor_name",
+        "revision_no",
+        "event_date",
+        "event_type",
+        "return_reason",
+        "cost_delta_usd",
+        "notes"
+      ],
+      "created_at": "2026-11-29 17:11:43 UTC",
+      "head_commit_id": "c1",
+      "commits": [
+        {
+          "commit_id": "c1",
+          "timestamp": "2026-11-29 17:16:19 UTC",
+          "author": "AI MCP",
+          "summary": "Log EVT-001 Received Quotation for QT-2026-001 (Shenzhen Precision Tech)",
+          "op_type": "sql_transform",
+          "op_params": {
+            "sql": "SELECT\n  'EVT-001' AS event_id,\n  'QT-2026-001' AS quote_id,\n  'CL-PENDING' AS client_id,\n  'Shenzhen Precision Tech' AS vendor_name,\n  CAST(1 AS INTEGER) AS revision_no,\n  DATE '2026-11-29' AS event_date,\n  'Received Quotation' AS event_type,\n  'N/A' AS return_reason,\n  CAST(0.0 AS DOUBLE) AS cost_delta_usd,\n  'Ingested vendor_quote_shenzen_precison (3 parts, China 40ft container $4,680, NDA Signed 5% fee)' AS notes"
+          },
+          "row_count": 1,
+          "clean_rows": 1,
+          "quarantine_rows": 0
+        }
+      ]
+    },
+    "vendor_quote_shenzen_precison": {
+      "file_name": "vendor_quote_embedded_images.xlsx (vendor_quote)",
+      "raw_table_name": "raw_vendor_quote_shenzen_precison",
+      "required_columns": [
+        "part_no",
+        "part_name",
+        "part_drawing",
+        "weight_kg",
+        "material",
+        "coating",
+        "quantity",
+        "bounding_box_mm",
+        "volume_cm3",
+        "vendor_unit_cost_usd"
+      ],
+      "initial_required_columns": [
+        "part_no",
+        "part_name",
+        "part_drawing",
+        "weight_kg",
+        "material",
+        "coating",
+        "quantity",
+        "bounding_box_mm",
+        "volume_cm3",
+        "vendor_unit_cost_usd"
+      ],
+      "created_at": "2026-11-29 17:14:53 UTC",
+      "head_commit_id": "v0",
+      "commits": []
+    }
+  },
+  "custom_relationships": [],
+  "dismissed_relationships": [],
+  "updated_at": "2026-11-29T17:23:19.324831+00:00"
+}

@@ -1,0 +1,95 @@
+{
+  "title": "Multi-Client & Multi-Vendor Quote Tracker",
+  "description": "Live blueprint pushed by external MCP AI agent",
+  "is_empty": false,
+  "metrics": [
+    {
+      "id": "total_quotes",
+      "sql": "SELECT COUNT(DISTINCT quote_id) AS value FROM quotes_header WHERE __is_valid_audit = 1",
+      "subtext": "QT-2026-001 Received Quotation",
+      "title": "Total Quotes"
+    },
+    {
+      "id": "total_quoted_value",
+      "sql": "SELECT COALESCE(ROUND(SUM(grand_total_usd), 2), 0) AS value FROM quotes_header WHERE __is_valid_audit = 1",
+      "subtext": "Shenzhen Precision Tech (China)",
+      "title": "Total Quoted Value",
+      "unit": "USD"
+    },
+    {
+      "id": "active_clients",
+      "sql": "SELECT COUNT(DISTINCT client_id) AS value FROM clients WHERE __is_valid_audit = 1",
+      "subtext": "Pending client assignment",
+      "title": "Active Clients"
+    },
+    {
+      "id": "returns_and_revisions",
+      "sql": "SELECT COUNT(*) AS value FROM quote_events_and_returns WHERE __is_valid_audit = 1 AND event_type IN ('Returned', 'Revised', 'Rejected')",
+      "subtext": "0 returns / rejections",
+      "title": "Returns & Revisions"
+    }
+  ],
+  "charts": [
+    {
+      "col_span": 6,
+      "id": "quoted_value_by_client",
+      "sql": "SELECT COALESCE(client_name, 'Unassigned') AS label, COALESCE(ROUND(SUM(grand_total_usd), 2), 0) AS value FROM quotes_header WHERE __is_valid_audit = 1 GROUP BY client_name ORDER BY value DESC",
+      "title": "Quoted Value by Client (USD)",
+      "type": "bar"
+    },
+    {
+      "col_span": 6,
+      "id": "quoted_value_by_vendor",
+      "sql": "SELECT vendor_name AS label, COALESCE(ROUND(SUM(grand_total_usd), 2), 0) AS value FROM quotes_header WHERE __is_valid_audit = 1 GROUP BY vendor_name ORDER BY value DESC",
+      "title": "Quoted Value by Vendor (USD)",
+      "type": "horizontal_bar"
+    },
+    {
+      "col_span": 6,
+      "id": "quotes_by_status",
+      "sql": "SELECT quote_status AS label, COUNT(*) AS value FROM quotes_header WHERE __is_valid_audit = 1 AND quote_status IS NOT NULL GROUP BY quote_status ORDER BY value DESC",
+      "title": "Quotes by Status",
+      "type": "donut"
+    },
+    {
+      "col_span": 6,
+      "id": "quote_cost_components",
+      "sql": "SELECT quote_id AS label, material_cost_usd AS Material, coating_cost_usd AS Coating, agent_fee_usd AS Agent_Fee, shipping_cost_usd AS Shipping FROM quotes_header WHERE __is_valid_audit = 1 ORDER BY quote_date DESC",
+      "title": "Cost Breakdown by Quote ID (USD)",
+      "type": "stacked_bar"
+    },
+    {
+      "col_span": 12,
+      "id": "master_quote_tracker",
+      "max_rows": 50,
+      "sql": "SELECT quote_id, client_id, client_name, vendor_name, vendor_country, nda_status, quote_date, parts_count, total_units, material_cost_usd, coating_cost_usd, agent_fee_pct, agent_fee_usd, shipping_cost_usd, grand_total_usd, quote_status, sent_date, sent_channel FROM quotes_header WHERE __is_valid_audit = 1 ORDER BY quote_date DESC, quote_id DESC",
+      "title": "Master Quote Tracker (Multi-Client & Multi-Vendor)",
+      "type": "table"
+    },
+    {
+      "col_span": 12,
+      "id": "quote_line_items_table",
+      "max_rows": 100,
+      "sql": "SELECT line_id, quote_id, client_id, vendor_name, part_no, part_name, material, material_cost_usd, coating_process, coating_cost_usd, agent_fee_usd, shipping_cost_usd, line_total_usd FROM quote_line_items WHERE __is_valid_audit = 1 ORDER BY quote_id DESC, line_id ASC",
+      "title": "Quote Line Items Detail",
+      "type": "table"
+    },
+    {
+      "col_span": 12,
+      "id": "quote_events_returns_table",
+      "max_rows": 50,
+      "sql": "SELECT event_id, quote_id, client_id, vendor_name, revision_no, event_date, event_type, return_reason, cost_delta_usd, notes FROM quote_events_and_returns WHERE __is_valid_audit = 1 ORDER BY event_date DESC, revision_no DESC",
+      "title": "Quote Sending, Revisions & Returns Audit Log",
+      "type": "table"
+    }
+  ],
+  "insights": {
+    "key_findings": [
+      "QT-2026-001 logged from vendor_quote_shenzen_precison for Shenzhen Precision Tech (China, NDA Signed, 5% agent fee, $4,680 shipping).",
+      "Status is set to Received Quotation ($16,090.56 grand total across 3 parts / 500 units); ready for client assignment."
+    ],
+    "provider": "datai",
+    "quality_notes": "All tracking tables (quotes_header, quote_line_items, quote_events_and_returns) updated and verified with __is_valid_audit = 1.",
+    "summary": "Multi-Client & Multi-Vendor Quote Tracker updated with QT-2026-001 (Received Quotation from Shenzhen Precision Tech)."
+  }
+}

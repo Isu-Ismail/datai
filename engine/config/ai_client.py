@@ -141,12 +141,17 @@ def _get_best_gemini_key() -> Optional[str]:
     return env_gemini or env_google or None
 
 
-def _call_gemini_api(system_prompt: str, user_prompt: str, api_key: str) -> str:
-    """Invokes Google Gemini API with structured JSON output configuration."""
+def _call_gemini_api_with_usage(
+    system_prompt: str,
+    user_prompt: str,
+    api_key: str,
+    model_name: Optional[str] = None,
+) -> tuple[str, int, int]:
+    """Invokes Google Gemini API and returns (text, input_tokens, output_tokens)."""
     from google import genai
     from google.genai import types
 
-    model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    resolved_model = (model_name or "").strip() or os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
     config = types.GenerateContentConfig(
         system_instruction=system_prompt,
@@ -154,20 +159,34 @@ def _call_gemini_api(system_prompt: str, user_prompt: str, api_key: str) -> str:
         temperature=0.2,
     )
     response = client.models.generate_content(
-        model=model_name,
+        model=resolved_model,
         contents=user_prompt,
         config=config,
     )
-    return response.text or "{}"
+    usage = getattr(response, "usage_metadata", None)
+    in_tok = int(getattr(usage, "prompt_token_count", 0) or 0) if usage else 0
+    out_tok = int(getattr(usage, "candidates_token_count", 0) or 0) if usage else 0
+    return (response.text or "{}"), in_tok, out_tok
 
 
-def _call_groq_api(system_prompt: str, user_prompt: str, api_key: str) -> str:
-    """Invokes Groq API with structured JSON object mode."""
+def _call_gemini_api(system_prompt: str, user_prompt: str, api_key: str, model_name: Optional[str] = None) -> str:
+    """Invokes Google Gemini API with structured JSON output configuration."""
+    text, _, _ = _call_gemini_api_with_usage(system_prompt, user_prompt, api_key, model_name=model_name)
+    return text
+
+
+def _call_groq_api_with_usage(
+    system_prompt: str,
+    user_prompt: str,
+    api_key: str,
+    model_name: Optional[str] = None,
+) -> tuple[str, int, int]:
+    """Invokes Groq API with structured JSON object mode and returns (text, in_tok, out_tok)."""
     from groq import Groq
 
     client = Groq(api_key=api_key)
     completion = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model=(model_name or "").strip() or "llama-3.3-70b-versatile",
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
@@ -175,7 +194,16 @@ def _call_groq_api(system_prompt: str, user_prompt: str, api_key: str) -> str:
         response_format={"type": "json_object"},
         temperature=0.2,
     )
-    return completion.choices[0].message.content or "{}"
+    usage = getattr(completion, "usage", None)
+    in_tok = int(getattr(usage, "prompt_tokens", 0) or 0) if usage else 0
+    out_tok = int(getattr(usage, "completion_tokens", 0) or 0) if usage else 0
+    return (completion.choices[0].message.content or "{}"), in_tok, out_tok
+
+
+def _call_groq_api(system_prompt: str, user_prompt: str, api_key: str, model_name: Optional[str] = None) -> str:
+    """Invokes Groq API with structured JSON object mode."""
+    text, _, _ = _call_groq_api_with_usage(system_prompt, user_prompt, api_key, model_name=model_name)
+    return text
 
 
 @registry.register(name="generate_dashboard_blueprint", description="Generates a DashboardBlueprint via LLM or heuristic fallback")
@@ -183,36 +211,24 @@ def generate_dashboard_blueprint(
     sample_meta: Dict[str, Any],
     user_request: Optional[str] = None,
     provider: Optional[str] = None,
+    api_key: Optional[str] = None,
+    model_name: Optional[str] = None,
 ) -> DashboardBlueprint:
     """
-    Generates a validated DashboardBlueprint using the specified or best available AI provider.
-    Automatically falls back to offline heuristic generation if no keys are found or an error occurs.
+    Generates a validated DashboardBlueprint using the user's saved AI key or heuristic fallback.
     """
-    active_providers = get_available_ai_providers()
-    target_provider = provider or (active_providers[0] if active_providers else "heuristic_fallback")
-
-    # If heuristic fallback explicitly chosen or no keys exist
-    if target_provider == "heuristic_fallback":
+    target_provider = (provider or "gemini").strip().lower()
+    if target_provider == "heuristic_fallback" or not api_key:
         return _generate_heuristic_blueprint(sample_meta, user_request=user_request)
 
     schema_md = format_sample_as_markdown(sample_meta)
     user_prompt = build_dashboard_generation_prompt(schema_md, user_request=user_request)
 
     try:
-        raw_json_str: str = ""
-
         if target_provider == "gemini":
-            key = _get_best_gemini_key()
-            if not key:
-                raise ValueError("GEMINI_API_KEY is not set.")
-            raw_json_str = _call_gemini_api(SYSTEM_PROMPT, user_prompt, key)
-
+            raw_json_str = _call_gemini_api(SYSTEM_PROMPT, user_prompt, api_key, model_name=model_name)
         elif target_provider == "groq":
-            key = os.getenv("GROQ_API_KEY")
-            if not key:
-                raise ValueError("GROQ_API_KEY is not set.")
-            raw_json_str = _call_groq_api(SYSTEM_PROMPT, user_prompt, key)
-
+            raw_json_str = _call_groq_api(SYSTEM_PROMPT, user_prompt, api_key, model_name=model_name)
         else:
             return _generate_heuristic_blueprint(sample_meta, user_request=user_request)
 
@@ -223,12 +239,10 @@ def generate_dashboard_blueprint(
         return _generate_heuristic_blueprint(sample_meta, user_request=user_request)
 
 
-ANALYST_SYSTEM_PROMPT = """You are datai AI Analyst, an expert data scientist and SQL architect.
-You analyze tabular datasets stored in an in-memory DuckDB database.
-Tables available:
-- clean_data: records where __is_valid_audit = 1 (query this table by default for metrics).
-- data: all records, including quarantined records (__is_valid_audit = 0).
-- df: alias for clean_data.
+ANALYST_SYSTEM_PROMPT = """You are datai AI Analyst, an expert data scientist and DuckDB SQL architect.
+You analyze tabular datasets stored in a DuckDB database.
+The Dataset Context lists the EXACT table names, columns, relationships, and sample rows currently loaded in the active workspace.
+Always query ONLY the table names shown in the Dataset Context (do NOT assume `clean_data` exists unless `clean_data` is explicitly listed in the Dataset Context).
 
 Your task:
 When given the dataset schema, sample rows, and a user question, return a JSON object with:
@@ -238,8 +252,7 @@ When given the dataset schema, sample rows, and a user question, return a JSON o
 Rules:
 - NEVER output destructive SQL (no DROP, ALTER, DELETE, UPDATE, INSERT).
 - Always use standard DuckDB syntax (e.g. SUM, AVG, COUNT, GROUP BY, ORDER BY, LIMIT).
-- When filtering for clean records, use clean_data or df.
-- If the question is about quarantined records or validation errors, query `data WHERE __is_valid_audit = 0`.
+- Use the exact table and column names from the Dataset Context; join tables on their relationship keys when needed.
 """
 
 
@@ -302,36 +315,61 @@ def _generate_heuristic_sql_and_insight(
     }
 
 
-@registry.register(name="generate_sql_and_insight", description="Translates question to DuckDB SQL and insight using Gemini or fallback")
+@registry.register(name="generate_sql_and_insight", description="Translates question to DuckDB SQL and insight using user's AI key or fallback")
 def generate_sql_and_insight(
     question: str,
     sample_meta: Optional[Dict[str, Any]] = None,
     provider: str = "gemini",
+    multi_table_context: Optional[str] = None,
+    api_key: Optional[str] = None,
+    model_name: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Translates a natural language question into DuckDB SQL query and executive insight.
-    Uses Gemini API when key is valid, with graceful fallback to heuristic engine if key is invalid/missing.
+    Uses the user's saved AI API key, with graceful fallback to heuristic engine if missing/invalid.
     """
-    key = _get_best_gemini_key()
-
-    if provider == "gemini" and key:
+    prov = (provider or "gemini").strip().lower()
+    if api_key and prov in ("gemini", "groq"):
         try:
             import json
-            schema_context = format_sample_as_markdown(sample_meta) if sample_meta else "No sample metadata available."
+            if multi_table_context:
+                schema_context = multi_table_context
+            elif sample_meta:
+                schema_context = format_sample_as_markdown(sample_meta)
+            else:
+                schema_context = "No sample metadata available."
             user_prompt = f"Dataset Context:\n{schema_context}\n\nUser Question: {question}\n\nReturn JSON with 'sql' and 'insight'."
 
-            raw_json_str = _call_gemini_api(ANALYST_SYSTEM_PROMPT, user_prompt, key)
+            if prov == "gemini":
+                raw_json_str, in_tok, out_tok = _call_gemini_api_with_usage(
+                    ANALYST_SYSTEM_PROMPT, user_prompt, api_key, model_name=model_name
+                )
+                label = f"Google Gemini ({model_name or os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')})"
+            else:
+                raw_json_str, in_tok, out_tok = _call_groq_api_with_usage(
+                    ANALYST_SYSTEM_PROMPT, user_prompt, api_key, model_name=model_name
+                )
+                label = f"Groq ({model_name or 'llama-3.3-70b-versatile'})"
+
             parsed = json.loads(raw_json_str)
             if "sql" in parsed and "insight" in parsed:
                 return {
                     "sql": parsed["sql"].strip(),
                     "insight": parsed["insight"].strip(),
-                    "provider_used": f"Google Gemini ({os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')})",
+                    "provider_used": label,
                     "key_status": "valid",
+                    "input_tokens": in_tok,
+                    "output_tokens": out_tok,
                 }
         except Exception as exc:
-            print(f"[datai AI Client] Gemini API returned error: {exc}. Using intelligent fallback.")
-            return _generate_heuristic_sql_and_insight(question, sample_meta, key_status="invalid_or_missing")
+            print(f"[datai AI Client] {prov} API returned error: {exc}. Using intelligent fallback.")
+            fb = _generate_heuristic_sql_and_insight(question, sample_meta, key_status="invalid_or_missing")
+            fb.setdefault("input_tokens", 0)
+            fb.setdefault("output_tokens", 0)
+            return fb
 
-    return _generate_heuristic_sql_and_insight(question, sample_meta, key_status="heuristic")
+    fb = _generate_heuristic_sql_and_insight(question, sample_meta, key_status="heuristic")
+    fb.setdefault("input_tokens", 0)
+    fb.setdefault("output_tokens", 0)
+    return fb
 

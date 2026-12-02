@@ -1,0 +1,828 @@
+{
+  "enabled": false,
+  "ai_permission": "full",
+  "money_scale": 1.0,
+  "date_shifts": {
+    "date_shift": -139
+  },
+  "table_rules": {
+    "suppliers": {
+      "supplier_name": {
+        "column": "supplier_name",
+        "strategy": "entity",
+        "domain": "organization",
+        "detected_type": "entity",
+        "sample_before": "Apex Precision LLC"
+      },
+      "country": {
+        "column": "country",
+        "strategy": "entity",
+        "domain": "location",
+        "detected_type": "entity",
+        "sample_before": "US"
+      },
+      "address": {
+        "column": "address",
+        "strategy": "entity",
+        "domain": "address",
+        "detected_type": "entity",
+        "sample_before": "1420 Harbor Blvd, Detroit, MI, USA"
+      },
+      "website": {
+        "column": "website",
+        "strategy": "entity",
+        "domain": "website",
+        "detected_type": "text",
+        "sample_before": "https://apexprecision.us"
+      },
+      "nda_status": {
+        "column": "nda_status",
+        "strategy": "entity",
+        "domain": "nda_status",
+        "detected_type": "text",
+        "sample_before": "Signed"
+      },
+      "shipping": {
+        "column": "shipping",
+        "strategy": "entity",
+        "domain": "shipping",
+        "detected_type": "text",
+        "sample_before": "National"
+      }
+    },
+    "shipping_costs": {
+      "country": {
+        "column": "country",
+        "strategy": "entity",
+        "domain": "location",
+        "detected_type": "entity",
+        "sample_before": "US"
+      },
+      "container_type": {
+        "column": "container_type",
+        "strategy": "entity",
+        "domain": "container_type",
+        "detected_type": "text",
+        "sample_before": "20ft Container"
+      },
+      "cost_per_container_usd": {
+        "column": "cost_per_container_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "1850"
+      },
+      "transit_days": {
+        "column": "transit_days",
+        "strategy": "none",
+        "domain": "numeric",
+        "detected_type": "numeric",
+        "sample_before": "5"
+      },
+      "handling_fee_usd": {
+        "column": "handling_fee_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "220"
+      }
+    },
+    "quote_returns_and_revisions": {
+      "event_id": {
+        "column": "event_id",
+        "strategy": "pattern_id",
+        "domain": "event_id",
+        "detected_type": "pattern_id",
+        "sample_before": "EVT-001"
+      },
+      "quote_id": {
+        "column": "quote_id",
+        "strategy": "pattern_id",
+        "domain": "quote_id",
+        "detected_type": "pattern_id",
+        "sample_before": "QT-2026-001"
+      },
+      "revision_no": {
+        "column": "revision_no",
+        "strategy": "none",
+        "domain": "numeric",
+        "detected_type": "numeric",
+        "sample_before": "1"
+      },
+      "event_date": {
+        "column": "event_date",
+        "strategy": "date_shift",
+        "domain": "date_shift",
+        "detected_type": "datetime",
+        "sample_before": "2026-11-29 00:00:00"
+      },
+      "vendor_name": {
+        "column": "vendor_name",
+        "strategy": "entity",
+        "domain": "organization",
+        "detected_type": "entity",
+        "sample_before": "Apex Precision LLC"
+      },
+      "event_type": {
+        "column": "event_type",
+        "strategy": "entity",
+        "domain": "event_type",
+        "detected_type": "text",
+        "sample_before": "Initial Quote Sent"
+      },
+      "return_reason": {
+        "column": "return_reason",
+        "strategy": "entity",
+        "domain": "return_reason",
+        "detected_type": "text",
+        "sample_before": "N/A"
+      },
+      "cost_impact_usd": {
+        "column": "cost_impact_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "0.0"
+      },
+      "status": {
+        "column": "status",
+        "strategy": "entity",
+        "domain": "status",
+        "detected_type": "text",
+        "sample_before": "Active"
+      },
+      "notes": {
+        "column": "notes",
+        "strategy": "entity",
+        "domain": "notes",
+        "detected_type": "text",
+        "sample_before": "Selected lowest landed-cost US NDA-Signed vendor (5% agent fee, $2,070 shipping)"
+      }
+    },
+    "vendor_quote": {
+      "part_no": {
+        "column": "part_no",
+        "strategy": "pattern_id",
+        "domain": "part_no",
+        "detected_type": "pattern_id",
+        "sample_before": "PRT-101"
+      },
+      "part_name": {
+        "column": "part_name",
+        "strategy": "entity",
+        "domain": "part_name",
+        "detected_type": "entity",
+        "sample_before": "L-Mounting Bracket"
+      },
+      "part_drawing": {
+        "column": "part_drawing",
+        "strategy": "entity",
+        "domain": "media",
+        "detected_type": "media",
+        "sample_before": "[img:vendor_quote_C5.png]"
+      },
+      "weight_kg": {
+        "column": "weight_kg",
+        "strategy": "none",
+        "domain": "numeric",
+        "detected_type": "numeric",
+        "sample_before": "1.45"
+      },
+      "material": {
+        "column": "material",
+        "strategy": "entity",
+        "domain": "material",
+        "detected_type": "text",
+        "sample_before": "Aluminum 6061-T6"
+      },
+      "coating": {
+        "column": "coating",
+        "strategy": "entity",
+        "domain": "coating",
+        "detected_type": "text",
+        "sample_before": "Black Anodized"
+      },
+      "quantity": {
+        "column": "quantity",
+        "strategy": "none",
+        "domain": "numeric",
+        "detected_type": "numeric",
+        "sample_before": "250"
+      },
+      "bounding_box_mm": {
+        "column": "bounding_box_mm",
+        "strategy": "entity",
+        "domain": "bounding_box_mm",
+        "detected_type": "text",
+        "sample_before": "120 x 80 x 45"
+      },
+      "volume_cm3": {
+        "column": "volume_cm3",
+        "strategy": "none",
+        "domain": "numeric",
+        "detected_type": "numeric",
+        "sample_before": "432"
+      },
+      "vendor_unit_cost_usd": {
+        "column": "vendor_unit_cost_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "14.5"
+      }
+    },
+    "quote_line_items": {
+      "quote_id": {
+        "column": "quote_id",
+        "strategy": "pattern_id",
+        "domain": "quote_id",
+        "detected_type": "pattern_id",
+        "sample_before": "QT-2026-001"
+      },
+      "vendor_name": {
+        "column": "vendor_name",
+        "strategy": "entity",
+        "domain": "organization",
+        "detected_type": "entity",
+        "sample_before": "Apex Precision LLC"
+      },
+      "country": {
+        "column": "country",
+        "strategy": "entity",
+        "domain": "location",
+        "detected_type": "entity",
+        "sample_before": "US"
+      },
+      "nda_status": {
+        "column": "nda_status",
+        "strategy": "entity",
+        "domain": "nda_status",
+        "detected_type": "text",
+        "sample_before": "Signed"
+      },
+      "part_no": {
+        "column": "part_no",
+        "strategy": "pattern_id",
+        "domain": "part_no",
+        "detected_type": "pattern_id",
+        "sample_before": "PRT-101"
+      },
+      "part_name": {
+        "column": "part_name",
+        "strategy": "entity",
+        "domain": "part_name",
+        "detected_type": "entity",
+        "sample_before": "L-Mounting Bracket"
+      },
+      "drawing_ref": {
+        "column": "drawing_ref",
+        "strategy": "entity",
+        "domain": "media",
+        "detected_type": "media",
+        "sample_before": "[img:vendor_quote_C5.png]"
+      },
+      "weight_kg": {
+        "column": "weight_kg",
+        "strategy": "none",
+        "domain": "numeric",
+        "detected_type": "numeric",
+        "sample_before": "1.45"
+      },
+      "volume_cm3": {
+        "column": "volume_cm3",
+        "strategy": "none",
+        "domain": "numeric",
+        "detected_type": "numeric",
+        "sample_before": "432"
+      },
+      "quantity": {
+        "column": "quantity",
+        "strategy": "none",
+        "domain": "numeric",
+        "detected_type": "numeric",
+        "sample_before": "250"
+      },
+      "material": {
+        "column": "material",
+        "strategy": "entity",
+        "domain": "material",
+        "detected_type": "text",
+        "sample_before": "Aluminum 6061-T6"
+      },
+      "material_cost_usd": {
+        "column": "material_cost_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "2900.0"
+      },
+      "coating_process": {
+        "column": "coating_process",
+        "strategy": "entity",
+        "domain": "coating_process",
+        "detected_type": "text",
+        "sample_before": "Black Anodized"
+      },
+      "coating_cost_usd": {
+        "column": "coating_cost_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "739.5"
+      },
+      "agent_fee_usd": {
+        "column": "agent_fee_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "181.98"
+      },
+      "shipping_cost_usd": {
+        "column": "shipping_cost_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "682.42"
+      },
+      "total_cost_usd": {
+        "column": "total_cost_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "4503.89"
+      }
+    },
+    "quote_tracking_log": {
+      "quote_id": {
+        "column": "quote_id",
+        "strategy": "pattern_id",
+        "domain": "quote_id",
+        "detected_type": "pattern_id",
+        "sample_before": "QT-2026-001"
+      },
+      "quote_date": {
+        "column": "quote_date",
+        "strategy": "date_shift",
+        "domain": "date_shift",
+        "detected_type": "datetime",
+        "sample_before": "2026-11-29 00:00:00"
+      },
+      "vendor_name": {
+        "column": "vendor_name",
+        "strategy": "entity",
+        "domain": "organization",
+        "detected_type": "entity",
+        "sample_before": "Apex Precision LLC"
+      },
+      "country": {
+        "column": "country",
+        "strategy": "entity",
+        "domain": "location",
+        "detected_type": "entity",
+        "sample_before": "US"
+      },
+      "nda_status": {
+        "column": "nda_status",
+        "strategy": "entity",
+        "domain": "nda_status",
+        "detected_type": "text",
+        "sample_before": "Signed"
+      },
+      "shipping_mode": {
+        "column": "shipping_mode",
+        "strategy": "entity",
+        "domain": "shipping_mode",
+        "detected_type": "text",
+        "sample_before": "National"
+      },
+      "transit_days": {
+        "column": "transit_days",
+        "strategy": "none",
+        "domain": "numeric",
+        "detected_type": "numeric",
+        "sample_before": "5"
+      },
+      "parts_count": {
+        "column": "parts_count",
+        "strategy": "none",
+        "domain": "numeric",
+        "detected_type": "numeric",
+        "sample_before": "3"
+      },
+      "total_units": {
+        "column": "total_units",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "500.0"
+      },
+      "total_material_usd": {
+        "column": "total_material_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "9352.5"
+      },
+      "total_coating_usd": {
+        "column": "total_coating_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "1514.7"
+      },
+      "agent_fee_usd": {
+        "column": "agent_fee_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "543.36"
+      },
+      "shipping_usd": {
+        "column": "shipping_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "2070"
+      },
+      "grand_total_usd": {
+        "column": "grand_total_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "13480.56"
+      },
+      "sent_status": {
+        "column": "sent_status",
+        "strategy": "entity",
+        "domain": "sent_status",
+        "detected_type": "text",
+        "sample_before": "Sent"
+      },
+      "sent_channel": {
+        "column": "sent_channel",
+        "strategy": "entity",
+        "domain": "sent_channel",
+        "detected_type": "text",
+        "sample_before": "Scratchpad / Excel Export"
+      },
+      "response_status": {
+        "column": "response_status",
+        "strategy": "entity",
+        "domain": "response_status",
+        "detected_type": "text",
+        "sample_before": "Awaiting Vendor Confirmation"
+      },
+      "return_status": {
+        "column": "return_status",
+        "strategy": "entity",
+        "domain": "return_status",
+        "detected_type": "text",
+        "sample_before": "None"
+      }
+    },
+    "vendor_landed_comparison": {
+      "rank": {
+        "column": "rank",
+        "strategy": "none",
+        "domain": "numeric",
+        "detected_type": "numeric",
+        "sample_before": "1"
+      },
+      "vendor_name": {
+        "column": "vendor_name",
+        "strategy": "entity",
+        "domain": "organization",
+        "detected_type": "entity",
+        "sample_before": "Apex Precision LLC"
+      },
+      "country": {
+        "column": "country",
+        "strategy": "entity",
+        "domain": "location",
+        "detected_type": "entity",
+        "sample_before": "US"
+      },
+      "nda_status": {
+        "column": "nda_status",
+        "strategy": "entity",
+        "domain": "nda_status",
+        "detected_type": "text",
+        "sample_before": "Signed"
+      },
+      "shipping_mode": {
+        "column": "shipping_mode",
+        "strategy": "entity",
+        "domain": "shipping_mode",
+        "detected_type": "text",
+        "sample_before": "National"
+      },
+      "container_type": {
+        "column": "container_type",
+        "strategy": "entity",
+        "domain": "container_type",
+        "detected_type": "text",
+        "sample_before": "20ft Container"
+      },
+      "transit_days": {
+        "column": "transit_days",
+        "strategy": "none",
+        "domain": "numeric",
+        "detected_type": "numeric",
+        "sample_before": "5"
+      },
+      "agent_fee_pct": {
+        "column": "agent_fee_pct",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "5"
+      },
+      "agent_fee_usd": {
+        "column": "agent_fee_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "543.36"
+      },
+      "shipping_usd": {
+        "column": "shipping_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "2070"
+      },
+      "total_landed_usd": {
+        "column": "total_landed_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "13480.56"
+      },
+      "savings_vs_highest_usd": {
+        "column": "savings_vs_highest_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": "3153.36"
+      },
+      "selection_status": {
+        "column": "selection_status",
+        "strategy": "entity",
+        "domain": "selection_status",
+        "detected_type": "text",
+        "sample_before": "Selected"
+      }
+    },
+    "clients": {
+      "client_id": {
+        "column": "client_id",
+        "strategy": "pattern_id",
+        "domain": "organization",
+        "detected_type": "pattern_id",
+        "sample_before": ""
+      },
+      "client_name": {
+        "column": "client_name",
+        "strategy": "entity",
+        "domain": "organization",
+        "detected_type": "entity",
+        "sample_before": ""
+      },
+      "company": {
+        "column": "company",
+        "strategy": "entity",
+        "domain": "organization",
+        "detected_type": "entity",
+        "sample_before": ""
+      },
+      "country": {
+        "column": "country",
+        "strategy": "entity",
+        "domain": "location",
+        "detected_type": "entity",
+        "sample_before": ""
+      },
+      "contact_email": {
+        "column": "contact_email",
+        "strategy": "email",
+        "domain": "email",
+        "detected_type": "email",
+        "sample_before": ""
+      },
+      "created_at": {
+        "column": "created_at",
+        "strategy": "date_shift",
+        "domain": "date_shift",
+        "detected_type": "datetime",
+        "sample_before": ""
+      }
+    },
+    "quotes_header": {
+      "quote_id": {
+        "column": "quote_id",
+        "strategy": "pattern_id",
+        "domain": "quote_id",
+        "detected_type": "pattern_id",
+        "sample_before": ""
+      },
+      "client_id": {
+        "column": "client_id",
+        "strategy": "pattern_id",
+        "domain": "organization",
+        "detected_type": "pattern_id",
+        "sample_before": ""
+      },
+      "client_name": {
+        "column": "client_name",
+        "strategy": "entity",
+        "domain": "organization",
+        "detected_type": "entity",
+        "sample_before": ""
+      },
+      "vendor_name": {
+        "column": "vendor_name",
+        "strategy": "entity",
+        "domain": "organization",
+        "detected_type": "entity",
+        "sample_before": ""
+      },
+      "vendor_country": {
+        "column": "vendor_country",
+        "strategy": "entity",
+        "domain": "location",
+        "detected_type": "entity",
+        "sample_before": ""
+      },
+      "nda_status": {
+        "column": "nda_status",
+        "strategy": "entity",
+        "domain": "nda_status",
+        "detected_type": "text",
+        "sample_before": ""
+      },
+      "quote_date": {
+        "column": "quote_date",
+        "strategy": "date_shift",
+        "domain": "date_shift",
+        "detected_type": "datetime",
+        "sample_before": ""
+      },
+      "valid_until": {
+        "column": "valid_until",
+        "strategy": "date_shift",
+        "domain": "date_shift",
+        "detected_type": "datetime",
+        "sample_before": ""
+      },
+      "parts_count": {
+        "column": "parts_count",
+        "strategy": "none",
+        "domain": "numeric",
+        "detected_type": "numeric",
+        "sample_before": ""
+      },
+      "total_units": {
+        "column": "total_units",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": ""
+      },
+      "material_cost_usd": {
+        "column": "material_cost_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": ""
+      },
+      "coating_cost_usd": {
+        "column": "coating_cost_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": ""
+      },
+      "agent_fee_pct": {
+        "column": "agent_fee_pct",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": ""
+      },
+      "agent_fee_usd": {
+        "column": "agent_fee_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": ""
+      },
+      "shipping_cost_usd": {
+        "column": "shipping_cost_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": ""
+      },
+      "grand_total_usd": {
+        "column": "grand_total_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": ""
+      },
+      "quote_status": {
+        "column": "quote_status",
+        "strategy": "entity",
+        "domain": "quote_status",
+        "detected_type": "text",
+        "sample_before": ""
+      },
+      "sent_date": {
+        "column": "sent_date",
+        "strategy": "date_shift",
+        "domain": "date_shift",
+        "detected_type": "datetime",
+        "sample_before": ""
+      },
+      "sent_channel": {
+        "column": "sent_channel",
+        "strategy": "entity",
+        "domain": "sent_channel",
+        "detected_type": "text",
+        "sample_before": ""
+      }
+    },
+    "quote_events_and_returns": {
+      "event_id": {
+        "column": "event_id",
+        "strategy": "pattern_id",
+        "domain": "event_id",
+        "detected_type": "pattern_id",
+        "sample_before": ""
+      },
+      "quote_id": {
+        "column": "quote_id",
+        "strategy": "pattern_id",
+        "domain": "quote_id",
+        "detected_type": "pattern_id",
+        "sample_before": ""
+      },
+      "client_id": {
+        "column": "client_id",
+        "strategy": "pattern_id",
+        "domain": "organization",
+        "detected_type": "pattern_id",
+        "sample_before": ""
+      },
+      "vendor_name": {
+        "column": "vendor_name",
+        "strategy": "entity",
+        "domain": "organization",
+        "detected_type": "entity",
+        "sample_before": ""
+      },
+      "revision_no": {
+        "column": "revision_no",
+        "strategy": "none",
+        "domain": "numeric",
+        "detected_type": "numeric",
+        "sample_before": ""
+      },
+      "event_date": {
+        "column": "event_date",
+        "strategy": "date_shift",
+        "domain": "date_shift",
+        "detected_type": "datetime",
+        "sample_before": ""
+      },
+      "event_type": {
+        "column": "event_type",
+        "strategy": "entity",
+        "domain": "event_type",
+        "detected_type": "text",
+        "sample_before": ""
+      },
+      "return_reason": {
+        "column": "return_reason",
+        "strategy": "entity",
+        "domain": "return_reason",
+        "detected_type": "text",
+        "sample_before": ""
+      },
+      "cost_delta_usd": {
+        "column": "cost_delta_usd",
+        "strategy": "money",
+        "domain": "money",
+        "detected_type": "money",
+        "sample_before": ""
+      },
+      "notes": {
+        "column": "notes",
+        "strategy": "entity",
+        "domain": "notes",
+        "detected_type": "text",
+        "sample_before": ""
+      }
+    }
+  }
+}

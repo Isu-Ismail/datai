@@ -1,0 +1,19 @@
+{
+  "title": "Company Standard Client Quote Template \u2014 QT-2026-001",
+  "blocks": [
+    {
+      "id": "blk_1_fec2b8",
+      "type": "heading",
+      "title": "",
+      "content": "COMPANY STANDARD CLIENT QUOTE TEMPLATE \u2014 QT-2026-001",
+      "sheet_name": ""
+    },
+    {
+      "id": "blk_2_d015f6",
+      "type": "table_sql",
+      "title": "QT-2026-001 \u2014 Shenzhen Precision Tech (Received Quotation)",
+      "content": "SELECT\n  vendor_name AS \"Vendor Name\",\n  part_no AS \"Part No\",\n  part_name AS \"Part Name\",\n  drawing_ref AS \"Drawing Ref\",\n  weight_kg AS \"Weight (kg)\",\n  volume_cm3 AS \"Volume (cm3)\",\n  quantity AS \"Quantity\",\n  material AS \"Material\",\n  material_cost_usd AS \"Material Cost (USD)\",\n  coating_process AS \"Coating Process\",\n  coating_cost_usd AS \"Coating Cost (USD)\",\n  agent_fee_usd AS \"Agent Fee (USD)\",\n  shipping_cost_usd AS \"Shipping Cost (USD)\",\n  line_total_usd AS \"Total Cost (USD)\"\nFROM quote_line_items\nWHERE __is_valid_audit = 1 AND quote_id = 'QT-2026-001'\nORDER BY part_no",
+      "sheet_name": "Client_Quote_QT_2026_001"
+    }
+  ]
+}

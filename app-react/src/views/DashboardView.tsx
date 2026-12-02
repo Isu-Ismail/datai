@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Sparkles, FileJson, Database, HelpCircle } from 'lucide-react';
 import { Subheader } from '../components/Subheader';
 import { FilterBar } from '../components/FilterBar';
@@ -13,13 +13,20 @@ import {
   StackedBarCard,
   TreemapCard,
 } from '../components/RichCards';
-import { importDashboardConfig } from '../services/api';
+import {
+  importDashboardConfig,
+  listDashboards,
+  activateDashboard,
+  saveNamedDashboard,
+  deleteNamedDashboard,
+} from '../services/api';
 import { useModal } from '../context/ModalContext';
 import type {
   SummaryResponse,
   ChartsResponse,
   ActiveFilters,
   DashboardFilterDef,
+  NamedDashboardItem,
 } from '../services/api';
 
 interface DashboardViewProps {
@@ -44,7 +51,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onChangeFilter,
   onClearFilters,
   onRerun,
-  onAddWidget,
   onGenerateAi,
 }) => {
   const toggleCrossFilter = (col: string | undefined, value: string) => {
@@ -56,6 +62,50 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
   const [importingJson, setImportingJson] = useState(false);
   const [generatingAi, setGeneratingAi] = useState(false);
+  const [dashboards, setDashboards] = useState<NamedDashboardItem[]>([]);
+  const [activeDashboardId, setActiveDashboardId] = useState<string>('default');
+
+  useEffect(() => {
+    listDashboards()
+      .then((res) => {
+        setDashboards(res.dashboards || []);
+        setActiveDashboardId(res.active_dashboard_id || 'default');
+      })
+      .catch(() => {});
+  }, [summary?.title, summary?.is_empty_dashboard]);
+
+  const handleSwitchDashboard = async (dashId: string) => {
+    try {
+      const res = await activateDashboard(dashId);
+      setDashboards(res.dashboards);
+      setActiveDashboardId(res.active_dashboard_id);
+      if (onRerun) onRerun();
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSaveNewDashboard = async (name: string) => {
+    try {
+      const res = await saveNamedDashboard(name);
+      setDashboards(res.dashboards);
+      setActiveDashboardId(res.active_dashboard_id);
+      if (onRerun) onRerun();
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleDeleteNamedDashboard = async (dashId: string) => {
+    try {
+      const res = await deleteNamedDashboard(dashId);
+      setDashboards(res.dashboards);
+      setActiveDashboardId(res.active_dashboard_id);
+      if (onRerun) onRerun();
+    } catch {
+      // ignore
+    }
+  };
 
   const chartTitles = charts?.titles || {};
   const hasMetrics = summary?.metrics && summary.metrics.length > 0;
@@ -115,10 +165,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         cleanCount={cleanAll}
         latencyMs={11}
         fileName={summary?.file_name}
+        dashboards={dashboards}
+        activeDashboardId={activeDashboardId}
+        isDashboardEmpty={Boolean(isDashboardEmpty)}
         onRerun={onRerun}
-        onAddWidget={onAddWidget}
         onDashboardImported={onRerun}
         onClearDashboard={onRerun}
+        onSwitchDashboard={handleSwitchDashboard}
+        onSaveNamedDashboard={handleSaveNewDashboard}
+        onDeleteNamedDashboard={handleDeleteNamedDashboard}
       />
 
       {/* Hidden file input for Upload dashboard.json card */}

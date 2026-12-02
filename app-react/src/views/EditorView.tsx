@@ -7,9 +7,11 @@ import {
   CheckCircle2,
   Clock,
   Trash2,
+  Table2,
 } from 'lucide-react';
 import { runSqlQuery, listLoadedTables } from '../services/api';
 import type { QueryResponse } from '../services/api';
+import { VisualTableEditor } from '../components/VisualTableEditor';
 
 const STORAGE_SQL_KEY = 'datai_editor_sql';
 const STORAGE_RESULT_KEY = 'datai_editor_result';
@@ -46,6 +48,10 @@ GROUP BY __is_valid_audit;`,
 
 export const EditorView: React.FC = () => {
   const [tableNames, setTableNames] = useState<string[]>([]);
+  const [editorMode, setEditorMode] = useState<'sql' | 'visual'>(() => {
+    const saved = sessionStorage.getItem('datai_editor_mode');
+    return saved === 'visual' ? 'visual' : 'sql';
+  });
   const [sql, setSql] = useState<string>(() => {
     return localStorage.getItem(STORAGE_SQL_KEY) || 'SELECT * FROM clean_data LIMIT 25;';
   });
@@ -163,8 +169,37 @@ export const EditorView: React.FC = () => {
           </div>
         </div>
 
-        {/* Quick Sample Queries Dropdown */}
-        <div className="flex items-center gap-2">
+        {/* Mode Switcher + Quick Sample Queries Dropdown */}
+        <div className="flex items-center gap-2.5">
+          <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setEditorMode('sql');
+                sessionStorage.setItem('datai_editor_mode', 'sql');
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                editorMode === 'sql' ? 'bg-white text-blue-600 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Terminal className="w-3.5 h-3.5" />
+              <span>SQL Editor</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEditorMode('visual');
+                sessionStorage.setItem('datai_editor_mode', 'visual');
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                editorMode === 'visual' ? 'bg-white text-blue-600 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Table2 className="w-3.5 h-3.5" />
+              <span>Visual Editor</span>
+            </button>
+          </div>
+          {editorMode === 'sql' && (
           <select
             onChange={(e) => {
               if (e.target.value) {
@@ -184,8 +219,14 @@ export const EditorView: React.FC = () => {
               </option>
             ))}
           </select>
+          )}
         </div>
       </div>
+
+      {editorMode === 'visual' ? (
+        <VisualTableEditor tableNames={tableNames} />
+      ) : (
+        <>
 
       {/* Editor Box */}
       <div className="bg-white border border-[#E2E8F0] rounded-2xl shadow-2xs overflow-hidden flex flex-col">
@@ -322,6 +363,8 @@ export const EditorView: React.FC = () => {
             </table>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

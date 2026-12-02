@@ -4,10 +4,12 @@ import {
   getAirlockStatus,
   toggleAirlock,
   updateAirlockRule,
+  updateAirlockMoneyScale,
+  updateSecurityPermission,
   rehydrateAirlockSql,
   getAirlockBundleUrl,
 } from '../services/api';
-import type { AirlockStatusResponse, MaskStrategy } from '../services/api';
+import type { AirlockStatusResponse, MaskStrategy, AiPermission } from '../services/api';
 
 interface AirlockPanelProps {
   tableName: string;
@@ -20,6 +22,7 @@ const STRATEGY_LABELS: { value: MaskStrategy; label: string }[] = [
   { value: 'email', label: 'Email (user_xxx@masked.local)' },
   { value: 'phone', label: 'Phone (Digit-Preserving)' },
   { value: 'date_shift', label: 'Date Shift (±Days)' },
+  { value: 'money', label: 'Money (× k Shared Scale)' },
 ];
 
 export const AirlockPanel: React.FC<AirlockPanelProps> = ({ tableName }) => {
@@ -33,12 +36,15 @@ export const AirlockPanel: React.FC<AirlockPanelProps> = ({ tableName }) => {
     warnings: string[];
   } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [scaleInput, setScaleInput] = useState('1');
+  const [savingScale, setSavingScale] = useState(false);
 
   const loadStatus = useCallback(async () => {
     try {
       setLoading(true);
       const data = await getAirlockStatus();
       setStatus(data);
+      setScaleInput(String(data.money_scale ?? 1));
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to load Airlock status');
     } finally {
@@ -89,6 +95,35 @@ export const AirlockPanel: React.FC<AirlockPanelProps> = ({ tableName }) => {
     }
   };
 
+  const handleApplyScale = async () => {
+    const parsed = Number(scaleInput);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      setErrorMsg('Money scale factor k must be a non-zero positive number (e.g. 2.34).');
+      return;
+    }
+    try {
+      setSavingScale(true);
+      setErrorMsg(null);
+      const next = await updateAirlockMoneyScale(parsed);
+      setStatus(next);
+      setScaleInput(String(next.money_scale));
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to update money scale');
+    } finally {
+      setSavingScale(false);
+    }
+  };
+
+  const handlePermissionChange = async (perm: AiPermission) => {
+    try {
+      setErrorMsg(null);
+      const next = await updateSecurityPermission(perm);
+      setStatus(next);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to update AI permission');
+    }
+  };
+
   if (loading && !status) {
     return (
       <div className="py-8 text-center text-xs text-slate-400">
@@ -99,6 +134,9 @@ export const AirlockPanel: React.FC<AirlockPanelProps> = ({ tableName }) => {
 
   const rules = status?.tables?.[tableName] ?? [];
   const enabled = Boolean(status?.enabled);
+  const moneyColCount = Object.values(status?.tables ?? {})
+    .flat()
+    .filter((r) => r.strategy === 'money').length;
 
   return (
     <div className="space-y-5">
@@ -168,6 +206,64 @@ export const AirlockPanel: React.FC<AirlockPanelProps> = ({ tableName }) => {
           {errorMsg}
         </div>
       )}
+
+      {/* AI / MCP Access Guardrail */}
+      <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/40 p-3.5 flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-slate-900">AI &amp; MCP Access Level</span>
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 uppercase">
+              {(status?.ai_permission || 'read_only').replace('_', ' ')}
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-600 mt-0.5">
+            Controls what MCP agents can do: <strong>Read Only</strong> (default), <strong>Read + Write</strong> (create tables, insert/update tracking rows), or <strong>Full Access</strong> (delete/drop migrations).
+          </p>
+        </div>
+        <select
+          value={status?.ai_permission || 'read_only'}
+          onChange={(e) => handlePermissionChange(e.target.value as AiPermission)}
+          className="rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer"
+        >
+          <option value="read_only">Read Only (Default)</option>
+          <option value="read_write">Read + Write (No Delete)</option>
+          <option value="full">Full Access (Read + Write + Delete)</option>
+        </select>
+      </div>
+
+      {/* Shared Money Scale Factor k */}
+      <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-3.5 flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-slate-900">Shared Money Scale Factor (k)</span>
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              {moneyColCount} money column(s) linked
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-600 mt-0.5">
+            All <code className="font-mono">Money</code> columns across all tables multiply by this same non-zero positive secret <code className="font-mono">k</code> (e.g. <code className="font-mono">2.34</code>), preserving sums, markups, and <code className="font-mono">qty × price</code> ratios.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <input
+            type="number"
+            step="0.01"
+            min="0.0001"
+            value={scaleInput}
+            onChange={(e) => setScaleInput(e.target.value)}
+            className="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-400"
+            placeholder="2.34"
+          />
+          <button
+            type="button"
+            disabled={savingScale}
+            onClick={handleApplyScale}
+            className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+          >
+            {savingScale ? 'Applying...' : 'Apply k'}
+          </button>
+        </div>
+      </div>
 
       {/* Per-Column Masking Rules Table */}
       <div className="border border-slate-200 rounded-xl overflow-hidden">

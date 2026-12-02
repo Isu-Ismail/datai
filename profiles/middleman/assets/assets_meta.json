@@ -1,0 +1,32 @@
+[
+  {
+    "filename": "vendor_quote_C5.png",
+    "table_name": "vendor_quote_shenzen_precison",
+    "sheet_name": "Vendor_Quote",
+    "cell": "C5",
+    "row_1": 5,
+    "col_1": 3,
+    "ext": "png",
+    "media_type": "image/png"
+  },
+  {
+    "filename": "vendor_quote_C6.png",
+    "table_name": "vendor_quote_shenzen_precison",
+    "sheet_name": "Vendor_Quote",
+    "cell": "C6",
+    "row_1": 6,
+    "col_1": 3,
+    "ext": "png",
+    "media_type": "image/png"
+  },
+  {
+    "filename": "vendor_quote_C7.png",
+    "table_name": "vendor_quote_shenzen_precison",
+    "sheet_name": "Vendor_Quote",
+    "cell": "C7",
+    "row_1": 7,
+    "col_1": 3,
+    "ext": "png",
+    "media_type": "image/png"
+  }
+]

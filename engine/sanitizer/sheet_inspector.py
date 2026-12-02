@@ -152,6 +152,23 @@ def _extract_raw_rows(
     max_rows = ws.max_row or 0
     max_cols = ws.max_column or 0
 
+    # Map anchored embedded images so image-only columns are never dropped as empty
+    image_anchors: Dict[Tuple[int, int], str] = {}
+    for img in getattr(ws, "_images", []) or []:
+        anchor = getattr(img, "anchor", None)
+        from_pt = getattr(anchor, "_from", None)
+        if from_pt is None:
+            continue
+        r_1 = int(getattr(from_pt, "row", 0)) + 1
+        c_1 = int(getattr(from_pt, "col", 0)) + 1
+        raw_fmt = str(getattr(img, "format", "png") or "png").lower().strip()
+        ext = "jpg" if raw_fmt == "jpeg" else re.sub(r"[^a-z0-9]", "", raw_fmt) or "png"
+        cell_ref = f"{_col_letter(c_1 - 1)}{r_1}"
+        if (r_1, c_1) not in image_anchors:
+            image_anchors[(r_1, c_1)] = f"[img:{cell_ref}.{ext}]"
+        max_rows = max(max_rows, r_1)
+        max_cols = max(max_cols, c_1)
+
     # Map merged cell ranges
     merged_top_left: Dict[Tuple[int, int], Tuple[int, int]] = {}
     merged_children: set[Tuple[int, int]] = set()
@@ -173,6 +190,10 @@ def _extract_raw_rows(
                 val = val.strip() if val.strip() != "" else None
             elif hasattr(val, "isoformat"):
                 val = val.isoformat()[:10]
+
+            if (r_idx, c_idx) in image_anchors:
+                img_tag = image_anchors[(r_idx, c_idx)]
+                val = img_tag if val is None else f"{val} {img_tag}"
 
             is_bold = bool(cell.font and cell.font.bold)
             bg_color = None

@@ -17,6 +17,7 @@ import {
   FileJson,
   History,
   Shield,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { AirlockPanel } from '../components/AirlockPanel';
 import { JoinLinksPanel } from '../components/JoinLinksPanel';
@@ -35,6 +36,8 @@ import {
   repairTableQuarantine,
   getTablePreview,
   getTableHistory,
+  getTableAssets,
+  getAssetUrl,
   checkoutTableVersion,
   exportFullSchemaJson,
 } from '../services/api';
@@ -45,6 +48,7 @@ import type {
   TableQuarantineResponse,
   TablePreviewResponse,
   TableHistoryResponse,
+  TableAsset,
   SheetInspectionResponse,
 } from '../services/api';
 import { SmartImportModal } from '../components/SmartImportModal';
@@ -55,7 +59,7 @@ interface DataViewProps {
   onRefreshData?: () => void;
 }
 
-type InspectorTab = 'schema' | 'quarantine' | 'preview' | 'edits' | 'airlock';
+type InspectorTab = 'schema' | 'quarantine' | 'preview' | 'edits' | 'files' | 'airlock';
 
 export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
   const { showAlert, showConfirm } = useModal();
@@ -65,8 +69,20 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
   const [relationships, setRelationships] = useState<TableRelationship[]>([]);
   const [totalRows, setTotalRows] = useState(0);
   const [totalQuarantine, setTotalQuarantine] = useState(0);
-  const [selectedTable, setSelectedTable] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<InspectorTab>('schema');
+  const [selectedTable, setSelectedTable] = useState<string | null>(
+    () => sessionStorage.getItem('datai_data_selected_table')
+  );
+  const [activeTab, setActiveTab] = useState<InspectorTab>(() => {
+    const s = sessionStorage.getItem('datai_data_active_tab');
+    return s && ['schema', 'quarantine', 'preview', 'edits', 'files', 'airlock'].includes(s)
+      ? (s as InspectorTab)
+      : 'schema';
+  });
+
+  useEffect(() => {
+    if (selectedTable) sessionStorage.setItem('datai_data_selected_table', selectedTable);
+    sessionStorage.setItem('datai_data_active_tab', activeTab);
+  }, [selectedTable, activeTab]);
   const [loadingTables, setLoadingTables] = useState(true);
   const [uploading, setUploading] = useState(false);
 
@@ -75,6 +91,8 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
   const [quarantineData, setQuarantineData] = useState<TableQuarantineResponse | null>(null);
   const [previewData, setPreviewData] = useState<TablePreviewResponse | null>(null);
   const [historyData, setHistoryData] = useState<TableHistoryResponse | null>(null);
+  const [tableAssets, setTableAssets] = useState<TableAsset[]>([]);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [checkingOut, setCheckingOut] = useState<string | null>(null);
   const [showExportModal, setShowExportModal] = useState(false);
   const [loadingInspector, setLoadingInspector] = useState(false);
@@ -143,6 +161,9 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
       } else if (tab === 'edits') {
         const h = await getTableHistory(tableName);
         setHistoryData(h);
+      } else if (tab === 'files') {
+        const a = await getTableAssets(tableName);
+        setTableAssets(a.assets);
       }
     } catch (err: unknown) {
       showAlert({
@@ -156,14 +177,14 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
   }, [showAlert]);
 
   useEffect(() => {
-    if (selectedTable) {
+    if (selectedTable && tables.some((t) => t.table_name === selectedTable)) {
       fetchInspector(selectedTable, activeTab);
     } else {
       setSchemaDetail(null);
       setQuarantineData(null);
       setPreviewData(null);
     }
-  }, [selectedTable, activeTab, fetchInspector]);
+  }, [selectedTable, activeTab, tables, fetchInspector]);
 
   const handleAddDataSource = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -688,6 +709,18 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
               </button>
 
               <button
+                onClick={() => setActiveTab('files')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'files'
+                    ? 'bg-white text-blue-600 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <ImageIcon className="w-3.5 h-3.5" />
+                <span>Files ({selectedTableObj.assets_count ?? 0})</span>
+              </button>
+
+              <button
                 onClick={() => setActiveTab('airlock')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === 'airlock'
@@ -696,7 +729,7 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
                 }`}
               >
                 <Shield className="w-3.5 h-3.5" />
-                <span>Privacy Airlock</span>
+                <span>Security Panel</span>
               </button>
             </div>
           </div>
@@ -882,12 +915,27 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
                           <td className="py-2 px-3 font-mono text-slate-400">{rIdx + 1}</td>
                           {previewData.columns.map((col) => {
                             const v = row[col];
+                            const strVal = v !== null && v !== undefined ? String(v) : '';
+                            const imgMatch = strVal.match(/\[img:([^\]]+)\]/);
                             return (
                               <td key={col} className="py-2 px-3 text-slate-700 max-w-[220px] truncate">
                                 {v === null || v === undefined ? (
                                   <span className="text-[10px] font-mono text-slate-300">NULL</span>
+                                ) : imgMatch ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewImage(imgMatch[1])}
+                                    className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
+                                  >
+                                    <img
+                                      src={getAssetUrl(imgMatch[1])}
+                                      alt={imgMatch[1]}
+                                      className="w-5 h-5 rounded object-cover border border-slate-200 shrink-0"
+                                    />
+                                    <span className="truncate">{imgMatch[1]}</span>
+                                  </button>
                                 ) : (
-                                  String(v)
+                                  strVal
                                 )}
                               </td>
                             );
@@ -965,9 +1013,99 @@ export const DataView: React.FC<DataViewProps> = ({ onRefreshData }) => {
                   ))}
                 </div>
               </div>
+            ) : activeTab === 'files' ? (
+              <div className="space-y-3">
+                <p className="text-xs text-slate-500">
+                  Extracted embedded images for <code className="font-mono text-slate-700">{selectedTableObj.table_name}</code>, stored as <code className="font-mono">tablename_cell.ext</code> and linked via <code className="font-mono">[img:...]</code> placeholders.
+                </p>
+                {tableAssets.length === 0 ? (
+                  <div className="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
+                    No embedded images were found in this table.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                    {tableAssets.map((asset) => (
+                      <div
+                        key={asset.filename}
+                        className="border border-slate-200 rounded-xl overflow-hidden bg-white hover:border-blue-300 transition-colors flex flex-col"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setPreviewImage(asset.filename)}
+                          className="h-28 bg-slate-50 flex items-center justify-center overflow-hidden cursor-pointer"
+                        >
+                          <img
+                            src={getAssetUrl(asset.filename)}
+                            alt={asset.filename}
+                            className="max-h-full max-w-full object-contain"
+                          />
+                        </button>
+                        <div className="p-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="text-[11px] font-mono font-bold text-slate-800 truncate">
+                              {asset.filename}
+                            </div>
+                            <div className="text-[10px] text-slate-400">
+                              Cell {asset.cell} · {(asset.size_bytes / 1024).toFixed(1)} KB
+                            </div>
+                          </div>
+                          <a
+                            href={getAssetUrl(asset.filename)}
+                            download={asset.filename}
+                            className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-blue-600 hover:bg-blue-50 shrink-0"
+                            title="Download image"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             ) : activeTab === 'airlock' ? (
               <AirlockPanel tableName={selectedTableObj.table_name} />
             ) : null}
+          </div>
+        </div>
+      )}
+
+      {previewImage && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setPreviewImage(null)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+              <span className="text-xs font-mono font-bold text-slate-800">{previewImage}</span>
+              <div className="flex items-center gap-2">
+                <a
+                  href={getAssetUrl(previewImage)}
+                  download={previewImage}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewImage(null)}
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="p-4 bg-slate-50 flex items-center justify-center max-h-[70vh] overflow-auto">
+              <img
+                src={getAssetUrl(previewImage)}
+                alt={previewImage}
+                className="max-w-full max-h-[62vh] object-contain rounded-lg shadow-xs"
+              />
+            </div>
           </div>
         </div>
       )}

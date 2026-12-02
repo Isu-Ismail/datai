@@ -19,6 +19,7 @@ MaskStrategy = Literal[
     "email",
     "phone",
     "date_shift",
+    "money",
 ]
 
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -66,6 +67,36 @@ _ID_NAME_HINTS = (
     "ticket",
     "ssn",
     "tax",
+)
+
+_MONEY_NAME_HINTS = (
+    "cost",
+    "price",
+    "fee",
+    "usd",
+    "eur",
+    "gbp",
+    "inr",
+    "lkr",
+    "currency",
+    "amount",
+    "total",
+    "revenue",
+    "sales",
+    "profit",
+    "margin",
+    "budget",
+    "salary",
+    "wage",
+    "rate",
+    "freight",
+    "handling",
+    "discount",
+    "tax",
+    "subtotal",
+    "spend",
+    "payment",
+    "quote",
 )
 
 
@@ -139,11 +170,13 @@ def profile_dataframe(
             continue
 
         if pd.api.types.is_numeric_dtype(series):
-            # Numeric IDs (e.g. customer_id, product_id) vs numeric metrics
+            # Numeric IDs (e.g. customer_id, product_id) vs money columns vs unmasked metrics
             norm = col.lower()
             if any(h in norm for h in ("_id", "id_", "sku", "ssn", "zip", "postal")) or norm == "id":
                 domain = infer_shared_domain(col, "pattern_id")
                 rules[col] = ColumnMaskRule(col, "pattern_id", domain, "numeric_id", sample_val)
+            elif any(h in norm for h in _MONEY_NAME_HINTS):
+                rules[col] = ColumnMaskRule(col, "money", "money", "money", sample_val)
             else:
                 rules[col] = ColumnMaskRule(col, "none", "numeric", "numeric", sample_val)
             continue
@@ -152,7 +185,9 @@ def profile_dataframe(
         str_vals = [str(v).strip() for v in non_null.iloc[:25] if str(v).strip() != ""]
         norm = col.lower()
 
-        if "email" in norm or (str_vals and sum(1 for v in str_vals if _EMAIL_RE.match(v)) >= max(1, len(str_vals) // 2)):
+        if str_vals and sum(1 for v in str_vals if v.startswith("[img:")) >= max(1, len(str_vals) // 2):
+            rules[col] = ColumnMaskRule(col, "entity", "media", "media", sample_val)
+        elif "email" in norm or (str_vals and sum(1 for v in str_vals if _EMAIL_RE.match(v)) >= max(1, len(str_vals) // 2)):
             rules[col] = ColumnMaskRule(col, "email", "email", "email", sample_val)
         elif "phone" in norm or "mobile" in norm or (
             str_vals and sum(1 for v in str_vals if _PHONE_RE.match(v)) >= max(1, len(str_vals) // 2)

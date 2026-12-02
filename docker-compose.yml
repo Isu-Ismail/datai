@@ -1,0 +1,29 @@
+services:
+  datai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: datai:local
+    container_name: datai-app
+    restart: unless-stopped
+    ports:
+      - "${DATAI_PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATAI_DATA_DIR: /app/data
+      DATAI_PROFILES_DIR: /app/data/profiles
+      DATAI_APP_DB: /app/data/app.db
+      DATAI_AUTH_ENABLED: "${DATAI_AUTH_ENABLED:-true}"
+      DATAI_REQUIRE_LOGIN: "${DATAI_REQUIRE_LOGIN:-true}"
+      DATAI_MAX_SAMPLE_ROWS: "${DATAI_MAX_SAMPLE_ROWS:-50}"
+      DATAI_DEBUG: "${DATAI_DEBUG:-false}"
+    volumes:
+      - datai_data:/app/data
+      # Or bind-mount local folders instead of a named volume:
+      # - ./data:/app/data
+      # - ./profiles:/app/data/profiles
+
+volumes:
+  datai_data:

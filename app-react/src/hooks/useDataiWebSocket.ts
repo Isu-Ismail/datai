@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { McpActivityItem } from '../services/api';
 
 interface UseDataiWebSocketOptions {
+  enabled?: boolean;
   onDashboardUpdated?: () => void;
   onMcpActivity?: (activity: McpActivityItem) => void;
 }
 
 export function useDataiWebSocket({
+  enabled = true,
   onDashboardUpdated,
   onMcpActivity,
 }: UseDataiWebSocketOptions) {
@@ -16,6 +18,10 @@ export function useDataiWebSocket({
   callbacksRef.current = { onDashboardUpdated, onMcpActivity };
 
   useEffect(() => {
+    if (!enabled) {
+      setConnected(false);
+      return;
+    }
     let cancelled = false;
     let reconnectTimer: number | undefined;
     let pingTimer: number | undefined;
@@ -82,7 +88,7 @@ export function useDataiWebSocket({
         wsRef.current.close();
       }
     };
-  }, []);
+  }, [enabled]);
 
   return { connected };
 }

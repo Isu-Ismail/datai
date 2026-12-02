@@ -53,6 +53,12 @@ def rehydrate_sql(
         return RehydrateResult(rehydrated_sql=ai_sql, replacements_count=0)
 
     reverse_lookup = build_reverse_lookup(mask_config_or_vault)
+    money_scale = float(getattr(mask_config_or_vault, "money_scale", 1.0) or 1.0)
+    money_cols = (
+        mask_config_or_vault.get_money_columns()
+        if hasattr(mask_config_or_vault, "get_money_columns")
+        else set()
+    )
     expression = sqlglot.parse_one(ai_sql, read="duckdb")
 
     replacements = 0
@@ -65,6 +71,35 @@ def rehydrate_sql(
             warnings.append(
                 f"LIKE/ILIKE pattern '{pat.this}' may not match masked tokens reliably; prefer exact '=' or 'IN'."
             )
+
+    def _is_money_col_expr(node: Any) -> bool:
+        if isinstance(node, exp.Column):
+            return node.name.lower() in money_cols
+        return False
+
+    def _unscale_literal(lit_node: exp.Expression) -> exp.Expression:
+        nonlocal replacements
+        if isinstance(lit_node, exp.Literal) and not lit_node.is_string:
+            try:
+                val = round(float(lit_node.this) / money_scale, 6)
+                replacements += 1
+                return exp.Literal.number(val)
+            except (TypeError, ValueError):
+                return lit_node
+        return lit_node
+
+    if money_scale != 1.0 and money_cols:
+        for cmp_node in expression.find_all(exp.GT, exp.GTE, exp.LT, exp.LTE, exp.EQ, exp.NEQ):
+            if _is_money_col_expr(cmp_node.left) and isinstance(cmp_node.right, exp.Literal) and not cmp_node.right.is_string:
+                cmp_node.set("expression", _unscale_literal(cmp_node.right))
+            elif _is_money_col_expr(cmp_node.right) and isinstance(cmp_node.left, exp.Literal) and not cmp_node.left.is_string:
+                cmp_node.set("this", _unscale_literal(cmp_node.left))
+        for btw in expression.find_all(exp.Between):
+            if _is_money_col_expr(btw.this):
+                if btw.args.get("low") is not None:
+                    btw.set("low", _unscale_literal(btw.args["low"]))
+                if btw.args.get("high") is not None:
+                    btw.set("high", _unscale_literal(btw.args["high"]))
 
     def _transform(node: exp.Expression) -> exp.Expression:
         nonlocal replacements
